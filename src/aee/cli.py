@@ -19,6 +19,12 @@ from aee import __version__
 from aee.adapters.evaluator import EvaluatorAdapter
 from aee.engine import AEEEngine
 from aee.evidence_check import check_evidence
+from aee.execution import ingest_execution_record
+from aee.execution_check import (
+    CheckoutState,
+    ExecutionOutcome,
+    check_requirement,
+)
 from aee.extract import (
     duplicate_key_hook,
     load_claims,
@@ -70,6 +76,34 @@ def _parse_as_of(raw: str) -> datetime:
     if parsed.tzinfo is None:
         parsed = parsed.replace(tzinfo=UTC)
     return parsed
+
+
+# Spec 009 R8: the execution surfaces' wording. These two texts are
+# the canonical description of the operations — the CLI help below is
+# built from them verbatim, and the packaged standalone skill
+# (src/aee/skills/applied-epistemic-engineering/SKILL.md) documents
+# the same two operations in the same words. A docs-consistency test
+# (tests/test_execution_cli.py) fails if either side drifts.
+EXECUTION_INGEST_HELP = (
+    "Validate and seal one execution record (Spec 009 R8). The record "
+    "is strict-loaded, its seal is verified or computed, and its "
+    "artifact hashes are recomputed inside the project root. "
+    "Ingestion never runs the command the record names and never "
+    "fetches a URL it names. Exit 0 when the record ingests cleanly; "
+    "exit 2 when it is malformed, its seal does not recompute, or an "
+    "artifact finding is reported."
+)
+EXECUTION_CHECK_HELP = (
+    "Check execution evidence for requirements (Spec 009 R8): each "
+    "requirement gets exactly one outcome — verified_passing, failed, "
+    "collection_error, incomplete, stale, untrusted, unknown, or "
+    "missing — with the reasons carried in the report. No outcome "
+    "defaults to verified_passing. Exit 0 when every checked "
+    "requirement is verified_passing; exit 1 when any outcome is "
+    "incomplete, stale, unknown, or missing (evidence is needed); "
+    "exit 2 when any outcome is failed, collection_error, or "
+    "untrusted, or the input is in error."
+)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -464,6 +498,85 @@ def build_parser() -> argparse.ArgumentParser:
     )
     review.add_argument("--output", type=Path)
 
+    execution = sub.add_parser(
+        "execution",
+        help="Execution evidence (Spec 009): ingest execution records "
+        "and check requirement outcomes, without the extension",
+        description="Execution evidence (Spec 009 R8): validate and "
+        "seal execution records, and check the execution evidence "
+        "behind requirements. Both operations are deterministic, "
+        "neither runs the command a record names, and both are "
+        "usable without the Spec Kit extension.",
+    )
+    execution_sub = execution.add_subparsers(dest="execution_command", required=True)
+
+    exec_ingest = execution_sub.add_parser(
+        "ingest", help=EXECUTION_INGEST_HELP, description=EXECUTION_INGEST_HELP
+    )
+    exec_ingest.add_argument("record", type=Path, help="JSON file containing one execution record")
+    exec_ingest.add_argument(
+        "--project-root",
+        type=Path,
+        default=None,
+        help="Project root artifact refs resolve against (default: current working directory).",
+    )
+    exec_ingest.add_argument(
+        "--output", type=Path, help="Write the ingest report here instead of stdout"
+    )
+    exec_ingest.add_argument(
+        "--sealed-output",
+        type=Path,
+        help="Also write the sealed record (its content plus its seal) "
+        "here. Refused when the record is malformed or a carried seal "
+        "does not recompute — sealing never launders a tampered record.",
+    )
+
+    exec_check = execution_sub.add_parser(
+        "check", help=EXECUTION_CHECK_HELP, description=EXECUTION_CHECK_HELP
+    )
+    exec_check.add_argument(
+        "records",
+        type=Path,
+        nargs="+",
+        help="JSON files holding execution records; each file holds "
+        "one record or a list of records",
+    )
+    exec_check.add_argument(
+        "--requirement",
+        action="append",
+        default=[],
+        help="Requirement id to check (repeatable). Default: every "
+        "requirement the presented records claim, in sorted order. A "
+        "requirement no record covers is reported missing.",
+    )
+    exec_check.add_argument(
+        "--checkout",
+        type=Path,
+        help="JSON file describing the checkout the records are "
+        "judged against: revision and tree_hash (strings or null), "
+        "changed_paths (per base revision, a list of paths or null "
+        "when the diff cannot be computed), and test_ids (the test "
+        "ids the tree contains, or null). Without it the current "
+        "tree cannot be read, so applicability is unknown (R3.2).",
+    )
+    exec_check.add_argument(
+        "--project-root",
+        type=Path,
+        default=None,
+        help="Project root artifact refs resolve against (default: current working directory).",
+    )
+    exec_check.add_argument(
+        "--as-of",
+        type=_parse_as_of,
+        default=None,
+        metavar="ISO8601",
+        help="Pin the instant date freshness (FR-8.6) is judged at. "
+        "Freshness is reported per record and never changes an outcome.",
+    )
+    exec_check.add_argument(
+        "--output", type=Path, help="Write the check report here instead of stdout"
+    )
+
     sub.add_parser("demo", help="Run a self-contained AEE demonstration")
     return parser
 
@@ -504,6 +617,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return _gaps(args)
         if args.command == "review":
             return _review(args)
+        if args.command == "execution":
+            return _execution(args)
         if args.command == "demo":
             return _demo()
     except (
@@ -570,6 +685,163 @@ def _verify_evidence(args: argparse.Namespace) -> int:
         file=sys.stderr,
     )
     return 0
+
+
+# -- Spec 009 R8: execution evidence surfaces ------------------------------
+
+
+def _execution(args: argparse.Namespace) -> int:
+    if args.execution_command == "ingest":
+        return _execution_ingest(args)
+    if args.execution_command == "check":
+        return _execution_check(args)
+    raise AssertionError("unreachable")
+
+
+def _execution_ingest(args: argparse.Namespace) -> int:
+    value = _load_json_strict(args.record, what="execution record")
+    root = args.project_root if args.project_root is not None else Path.cwd()
+    protected = [(args.record, "the input record")]
+    if args.output is not None:
+        _guard_output_path(args.output, protected)
+    if args.sealed_output is not None:
+        _guard_output_path(args.sealed_output, protected)
+    result = ingest_execution_record(value, root)
+    _write_or_print(result.to_dict(), args.output)
+    for finding in result.findings:
+        print(f"finding: [{finding.category}] {finding.message}", file=sys.stderr)
+    if args.sealed_output is not None:
+        if result.record is None:
+            raise ValueError(
+                "execution ingest: --sealed-output refused: the record is "
+                "malformed, so there is nothing to seal"
+            )
+        if result.seal_verified is False:
+            raise ValueError(
+                "execution ingest: --sealed-output refused: the record's "
+                "carried seal does not recompute; sealing never launders a "
+                "tampered record"
+            )
+        _write_json(result.record.sealed_dict(), args.sealed_output)
+        print(f"sealed record written to {args.sealed_output.as_posix()}", file=sys.stderr)
+    return 0 if result.ok else 2
+
+
+def _load_checkout(path: Path) -> CheckoutState:
+    """Load a checkout description for `aee execution check` from a
+    JSON document, strictly: the fields are exactly CheckoutState's,
+    and a wrong type is a loud input error (exit 2 via main)."""
+    value = _load_json_strict(path, what="checkout")
+    if not isinstance(value, dict):
+        raise ValueError(
+            f"checkout: {path.as_posix()} must hold a JSON object describing "
+            "the checkout (revision, tree_hash, changed_paths, test_ids)"
+        )
+    known = {"revision", "tree_hash", "changed_paths", "test_ids"}
+    unknown = sorted(set(value) - known)
+    if unknown:
+        raise ValueError(
+            f"checkout: unknown field(s): {', '.join(unknown)}. "
+            f"Valid fields: {', '.join(sorted(known))}"
+        )
+
+    def _opt_str(name: str) -> str | None:
+        raw = value.get(name)
+        if raw is not None and not isinstance(raw, str):
+            raise ValueError(
+                f"checkout: field '{name}' must be a string or null, got {type(raw).__name__}"
+            )
+        return raw
+
+    changed: dict[str, frozenset[str] | None] = {}
+    raw_changed = value.get("changed_paths", {})
+    if not isinstance(raw_changed, dict):
+        raise ValueError(
+            "checkout: field 'changed_paths' must be an object mapping a "
+            "base revision to a list of changed paths (or null when the "
+            "diff cannot be computed)"
+        )
+    for base, paths in raw_changed.items():
+        if paths is None:
+            changed[base] = None
+        elif isinstance(paths, list) and all(isinstance(p, str) for p in paths):
+            changed[base] = frozenset(paths)
+        else:
+            raise ValueError(
+                f"checkout: changed_paths[{base!r}] must be a list of path strings or null"
+            )
+    raw_test_ids = value.get("test_ids")
+    if raw_test_ids is not None and not (
+        isinstance(raw_test_ids, list) and all(isinstance(t, str) for t in raw_test_ids)
+    ):
+        raise ValueError("checkout: field 'test_ids' must be a list of test id strings or null")
+    return CheckoutState(
+        revision=_opt_str("revision"),
+        tree_hash=_opt_str("tree_hash"),
+        changed_paths=changed,
+        test_ids=frozenset(raw_test_ids) if raw_test_ids is not None else None,
+    )
+
+
+# R8's exit contract for `execution check`, in the CLI's house shape
+# (0 pass, 1 evidence needed, 2 block/error): a failed run, a failed
+# collection, and detected tampering are the blocking outcomes.
+_EXECUTION_BLOCKING = frozenset(
+    {
+        ExecutionOutcome.FAILED,
+        ExecutionOutcome.COLLECTION_ERROR,
+        ExecutionOutcome.UNTRUSTED,
+    }
+)
+
+
+def _execution_check(args: argparse.Namespace) -> int:
+    root = args.project_root if args.project_root is not None else Path.cwd()
+    if args.output is not None:
+        _guard_output_path(args.output, [(path, "an input records file") for path in args.records])
+    results = []
+    for path in args.records:
+        value = _load_json_strict(path, what="execution records")
+        documents = value if isinstance(value, list) else [value]
+        for document in documents:
+            results.append(ingest_execution_record(document, root))
+    checkout = _load_checkout(args.checkout) if args.checkout is not None else CheckoutState()
+    claimed = {
+        requirement_id
+        for result in results
+        if result.record is not None
+        for requirement_id in result.record.requirement_ids
+    }
+    requirements = sorted(set(args.requirement) | claimed)
+    if not requirements:
+        print(
+            "Error: execution check: no requirements in scope — the "
+            "presented records claim none and no --requirement was given; "
+            "an empty check is an input error, never a pass",
+            file=sys.stderr,
+        )
+        return 2
+    checks = [
+        check_requirement(requirement_id, results, checkout, as_of=args.as_of)
+        for requirement_id in requirements
+    ]
+    counts = {
+        outcome.value: sum(1 for check in checks if check.outcome is outcome)
+        for outcome in ExecutionOutcome
+    }
+    report: dict[str, object] = {
+        "schema_version": "1.0",
+        "mode": "execution-check",
+        "outcomes": counts,
+        "results": [check.to_dict() for check in checks],
+    }
+    _write_or_print(report, args.output)
+    outcomes = {check.outcome for check in checks}
+    if outcomes & _EXECUTION_BLOCKING:
+        return 2
+    if outcomes == {ExecutionOutcome.VERIFIED_PASSING}:
+        return 0
+    return 1
 
 
 def _migrate(args: argparse.Namespace) -> int:
