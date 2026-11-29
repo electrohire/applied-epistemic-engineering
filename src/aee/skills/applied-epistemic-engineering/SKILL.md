@@ -53,6 +53,24 @@ syntax. This is the standalone engine skill, not the Spec Kit extension.
    clarification that would change the decision. Do not fabricate evidence to
    turn an expected recovery outcome green.
 
+## Execution evidence
+
+An execution record is evidence that a command ran: the exact command and
+arguments, its exit status, the code revision it ran against, the tests it
+collected, and hashes of the artifacts it produced, sealed by a content hash.
+Two operations work with records, with or without Spec Kit:
+
+- `aee execution ingest <record.json>` — Validate and seal one execution record (Spec 009 R8). The record is strict-loaded, its seal is verified or computed, and its artifact hashes are recomputed inside the project root. Ingestion never runs the command the record names and never fetches a URL it names. Exit 0 when the record ingests cleanly; exit 2 when it is malformed, its seal does not recompute, or an artifact finding is reported.
+- `aee execution check <records.json>... [--checkout <checkout.json>] [--requirement <id>]` — Check execution evidence for requirements (Spec 009 R8): each requirement gets exactly one outcome — verified_passing, failed, collection_error, incomplete, stale, untrusted, unknown, or missing — with the reasons carried in the report. No outcome defaults to verified_passing. Exit 0 when every checked requirement is verified_passing; exit 1 when any outcome is incomplete, stale, unknown, or missing (evidence is needed); exit 2 when any outcome is failed, collection_error, or untrusted, or the input is in error.
+
+Checking never runs the command a record names either. Judge applicability
+against a checkout description (`--checkout`): a record applies only when the
+revision matches or every differing path is outside its declared relevance
+scope. A requirement with no record is `missing`, an unparseable record is
+`unknown`, and a record whose seal or artifact hashes do not recompute is
+`untrusted` — none of these is a pass, and no outcome is upgraded by another
+record's pass.
+
 ## Explain the result
 
 Give the requested user a plain-language account: what was checked, what the
