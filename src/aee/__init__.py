@@ -30,6 +30,13 @@ from aee.execution_check import (
     effective_producer_class,
     judge_applicability,
 )
+from aee.execution_contract import (
+    EXECUTION_CONTRACT_NAME,
+    EXECUTION_CONTRACT_VERSION,
+    ExecutionContractError,
+    build_contract_envelope,
+    load_contract_envelope,
+)
 from aee.gaps import GapEngine, GapEntry, GapRegister
 from aee.graph import ClaimGraph
 from aee.ledger import (
@@ -72,6 +79,8 @@ from aee.sources import normalize_source_identity, source_identity
 
 __all__ = [
     "DEFAULT_LEDGER_PATH",
+    "EXECUTION_CONTRACT_NAME",
+    "EXECUTION_CONTRACT_VERSION",
     "AEEEngine",
     "AEESession",
     "Applicability",
@@ -97,6 +106,7 @@ __all__ = [
     "EvidenceFinding",
     "EvidenceKind",
     "EvidenceReport",
+    "ExecutionContractError",
     "ExecutionFinding",
     "ExecutionIngestResult",
     "ExecutionOutcome",
@@ -133,6 +143,7 @@ __all__ = [
     "Verdict",
     "VerdictChange",
     "assessment_content_digest",
+    "build_contract_envelope",
     "build_review_queue",
     "canonical_evidence_identity",
     "check_evidence",
@@ -142,6 +153,7 @@ __all__ = [
     "effective_producer_class",
     "ingest_execution_record",
     "judge_applicability",
+    "load_contract_envelope",
     "normalize_claim_id",
     "normalize_source_identity",
     "source_identity",
