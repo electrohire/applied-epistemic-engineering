@@ -8,6 +8,15 @@ from aee.adapters.evaluator import EvaluatorAdapter, validate_evaluator_result
 from aee.challenge import StressTester
 from aee.engine import AEEEngine, Assessment
 from aee.evidence_check import EvidenceFinding, EvidenceReport, check_evidence
+from aee.execution import (
+    DuplicateRecordError,
+    ExecutionFinding,
+    ExecutionIngestResult,
+    ExecutionRecord,
+    ExecutionRecordBook,
+    ProducerClass,
+    ingest_execution_record,
+)
 from aee.gaps import GapEngine, GapEntry, GapRegister
 from aee.graph import ClaimGraph
 from aee.ledger import (
@@ -65,12 +74,17 @@ __all__ = [
     "ConfidenceBand",
     "Disposition",
     "DispositionKind",
+    "DuplicateRecordError",
     "EvaluatorAdapter",
     "Evidence",
     "EvidenceDirection",
     "EvidenceFinding",
     "EvidenceKind",
     "EvidenceReport",
+    "ExecutionFinding",
+    "ExecutionIngestResult",
+    "ExecutionRecord",
+    "ExecutionRecordBook",
     "FailureMode",
     "GapEngine",
     "GapEntry",
@@ -81,6 +95,7 @@ __all__ = [
     "IdentityRegistry",
     "LedgerAnchor",
     "LedgerVerification",
+    "ProducerClass",
     "ProvenanceAnchor",
     "RecoveryOperator",
     "RecoveryProposal",
@@ -102,6 +117,7 @@ __all__ = [
     "build_review_queue",
     "canonical_evidence_identity",
     "check_evidence",
+    "ingest_execution_record",
     "normalize_claim_id",
     "normalize_source_identity",
     "source_identity",
