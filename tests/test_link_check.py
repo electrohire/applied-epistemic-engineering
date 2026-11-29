@@ -44,6 +44,7 @@ from aee.test_inventory import (
     TestInventory,
     discover_test_inventory,
 )
+from aee.verification_approval import VerificationApproval
 
 H1 = "a" * 64
 H2 = "b" * 64
@@ -264,12 +265,29 @@ def test_orphan_and_uncovered_are_distinct_sections() -> None:
     assert report.uncovered_requirements == ("REQ-2",)
 
 
+def _approval(requirement_id: str, approval_id: str) -> VerificationApproval:
+    return VerificationApproval.from_dict(
+        {
+            "schema_version": "1.0",
+            "approval_id": approval_id,
+            "requirement_id": requirement_id,
+            "method": "design-review-board inspection",
+            "rationale": "A property no test can assert.",
+            "scope": f"{requirement_id} in full",
+            "approver": "Jordan Reviewer",
+            "evidence_ref": "reviews/req-minutes.md",
+            "approved_at": "2026-11-29T15:00:00Z",
+            "producer": {"class": "locally_observed", "name": "Sam Producer"},
+        }
+    )
+
+
 def test_approval_covered_requirement_is_not_uncovered() -> None:
     inventory = _inventory([_entry(ALPHA_ONE)])
     report = check_links(
         _scope(("REQ-1", []), ("REQ-2", [])),
         inventory,
-        approval_covered=["REQ-1", "REQ-OUTSIDE-SCOPE"],
+        approvals=[_approval("REQ-1", "appr-1"), _approval("REQ-OUTSIDE-SCOPE", "appr-2")],
     )
     assert report.covered_by_approval == ("REQ-1",)
     assert report.uncovered_requirements == ("REQ-2",)
