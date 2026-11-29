@@ -115,11 +115,18 @@ def _inventory_dict(**overrides: Any) -> dict[str, Any]:
     return document
 
 
+def _write(path: Path, text: str) -> None:
+    # Fixtures are written as bytes, never text: text mode would
+    # translate newlines on some platforms, and the segment hashes
+    # the tests pin are hashes of the file's exact bytes.
+    path.write_bytes(text.encode("utf-8"))
+
+
 def _project(tmp_path: Path) -> Path:
     tests = tmp_path / "tests"
     tests.mkdir()
-    (tests / "test_alpha.py").write_text(ALPHA, encoding="utf-8")
-    (tests / "test_beta.py").write_text(BETA, encoding="utf-8")
+    _write(tests / "test_alpha.py", ALPHA)
+    _write(tests / "test_beta.py", BETA)
     return tmp_path
 
 
@@ -395,7 +402,7 @@ def test_segment_hash_tracks_only_the_tests_own_source(tmp_path: Path) -> None:
         "def test_alpha_two() -> None:\n    assert 1 == 1",
     )
     assert edited != ALPHA
-    (root / "tests" / "test_alpha.py").write_text(edited, encoding="utf-8")
+    _write(root / "tests" / "test_alpha.py", edited)
     after = _discover(root, ScopeDeclaration(roots=("tests",)))
     before_by_id = {entry.test_id: entry for entry in before.entries}
     after_by_id = {entry.test_id: entry for entry in after.entries}
@@ -413,7 +420,7 @@ def test_discovery_never_executes_or_imports(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     root = _project(tmp_path)
-    (root / "tests" / "test_side_effect.py").write_text(SIDE_EFFECT, encoding="utf-8")
+    _write(root / "tests" / "test_side_effect.py", SIDE_EFFECT)
 
     def _forbidden(*args: Any, **kwargs: Any) -> Any:
         raise AssertionError("discovery attempted to execute a command")
@@ -434,7 +441,7 @@ def test_discovery_never_executes_or_imports(
 
 def test_duplicate_definitions_are_preserved_for_phase_2(tmp_path: Path) -> None:
     root = _project(tmp_path)
-    (root / "tests" / "test_dup.py").write_text(DUPLICATES, encoding="utf-8")
+    _write(root / "tests" / "test_dup.py", DUPLICATES)
     inventory = _discover(root, ScopeDeclaration(roots=("tests",)))
     assert inventory.complete is True
     dup_ids = [entry.test_id for entry in inventory.entries if entry.test_id.endswith("::test_dup")]
@@ -453,9 +460,7 @@ def test_root_may_be_a_single_file(tmp_path: Path) -> None:
 
 def test_include_and_exclude_patterns_define_the_scope(tmp_path: Path) -> None:
     root = _project(tmp_path)
-    (root / "tests" / "check_extra.py").write_text(
-        "def test_extra() -> None:\n    assert True\n", encoding="utf-8"
-    )
+    _write(root / "tests" / "check_extra.py", "def test_extra() -> None:\n    assert True\n")
     default = _discover(root, ScopeDeclaration(roots=("tests",)))
     assert "tests/check_extra.py::test_extra" not in {entry.test_id for entry in default.entries}
     included = _discover(root, ScopeDeclaration(roots=("tests",), include=("check_*.py",)))
@@ -491,7 +496,7 @@ def test_missing_root_yields_an_incomplete_inventory(tmp_path: Path) -> None:
 
 def test_unparseable_file_yields_an_incomplete_inventory(tmp_path: Path) -> None:
     root = _project(tmp_path)
-    (root / "tests" / "test_broken.py").write_text(BROKEN, encoding="utf-8")
+    _write(root / "tests" / "test_broken.py", BROKEN)
     inventory = _discover(root, ScopeDeclaration(roots=("tests",)))
     assert inventory.complete is False
     assert [failure.category for failure in inventory.failures] == [UNPARSEABLE_FILE]
@@ -506,9 +511,7 @@ def test_root_escaping_the_project_is_refused(tmp_path: Path) -> None:
     root = _project(tmp_path)
     outside = tmp_path.parent / "outside_tests"
     outside.mkdir(exist_ok=True)
-    (outside / "test_outside.py").write_text(
-        "def test_outside() -> None:\n    assert True\n", encoding="utf-8"
-    )
+    _write(outside / "test_outside.py", "def test_outside() -> None:\n    assert True\n")
     inventory = _discover(root, ScopeDeclaration(roots=("../outside_tests",)))
     assert inventory.complete is False
     assert [failure.category for failure in inventory.failures] == [PATH_SAFETY]
@@ -519,9 +522,7 @@ def test_symlinked_root_is_refused(tmp_path: Path) -> None:
     root = _project(tmp_path)
     real = tmp_path / "real_tests"
     real.mkdir()
-    (real / "test_real.py").write_text(
-        "def test_real() -> None:\n    assert True\n", encoding="utf-8"
-    )
+    _write(real / "test_real.py", "def test_real() -> None:\n    assert True\n")
     try:
         (root / "linked").symlink_to(real, target_is_directory=True)
     except (OSError, NotImplementedError):
