@@ -35,6 +35,18 @@ from aee.extract import (
 from aee.gaps import GapEngine, GapRegister
 from aee.graph import ClaimGraph
 from aee.ledger import DEFAULT_LEDGER_PATH, HashChainLedger, assessment_content_digest
+from aee.link_check import (
+    CLOSED_GAP_TEST_UNRESOLVED,
+    COVERAGE_UNKNOWN,
+    DUPLICATE_DECLARED_ID,
+    DUPLICATE_DISCOVERED_ID,
+    DUPLICATE_REQUIREMENT_ID,
+    LinkState,
+    RequirementScope,
+    check_links,
+    flag_unresolved_closed_gaps,
+    scope_from_gap_register,
+)
 from aee.model import (
     STAGE_ORDER,
     Claim,
@@ -60,6 +72,8 @@ from aee.reliability import ReliabilityTable
 from aee.review import build_review_queue
 from aee.scoring import ClaimScore
 from aee.stage import reported_status_for
+from aee.test_inventory import ScopeDeclaration, TestInventory, discover_test_inventory
+from aee.verification_approval import VerificationApproval
 from aee.verified_write import SafeWriteError, write_text_verified
 
 
@@ -104,6 +118,28 @@ EXECUTION_CHECK_HELP = (
     "incomplete, stale, unknown, or missing (evidence is needed); "
     "exit 2 when any outcome is failed, collection_error, or "
     "untrusted, or the input is in error."
+)
+# Spec 010 R8: the link-integrity surface's wording, canonical the
+# same way — the CLI help below is built from it verbatim, and the
+# packaged standalone skill documents the same operation in the
+# same words. A docs-consistency test (tests/test_links_cli.py)
+# fails if either side drifts.
+LINKS_CHECK_HELP = (
+    "Check requirement-to-test links against a discovered test "
+    "inventory (Spec 010 R8): each declared link is resolved, "
+    "missing, ambiguous, broken, or unknown, with the integrity "
+    "findings, the unlinked managed tests, and the uncovered "
+    "accepted requirements reported as separate sections, and "
+    "approval coverage carrying its provenance qualifier. Link "
+    "states are not execution outcomes: a resolved link never "
+    "upgrades an execution outcome, and no link defaults to "
+    "resolved. Exit 0 when every declared link is resolved, "
+    "coverage is known, and there are no findings and no uncovered "
+    "requirements; exit 1 when any link is missing or unknown, any "
+    "requirement is uncovered, or coverage is unknown (evidence is "
+    "needed); exit 2 when any link is broken or ambiguous, a "
+    "duplicate or closed-gap finding is reported, or the input is "
+    "in error."
 )
 
 
@@ -587,6 +623,115 @@ def build_parser() -> argparse.ArgumentParser:
         "code are unchanged.",
     )
 
+    links = sub.add_parser(
+        "links",
+        help="Link integrity (Spec 010): check declared requirement "
+        "links against a discovered test inventory, without the extension",
+        description="Link integrity (Spec 010 R8): resolve a declared "
+        "requirement scope against a managed test inventory and emit "
+        "the deterministic link report. The check is static: it "
+        "never runs or imports a test, and it is usable without the "
+        "Spec Kit extension.",
+    )
+    links_sub = links.add_subparsers(dest="links_command", required=True)
+
+    links_check = links_sub.add_parser("check", help=LINKS_CHECK_HELP, description=LINKS_CHECK_HELP)
+    links_check.add_argument(
+        "--scope",
+        type=Path,
+        help="JSON file holding the declared requirement scope: the "
+        "requirements whose links are checked, each with the test "
+        "ids it declares. Required unless --gap-register supplies "
+        "the declarations from an existing register's rows.",
+    )
+    links_check.add_argument(
+        "--inventory",
+        type=Path,
+        help="JSON file holding one managed test inventory (a "
+        "carried seal is verified by the check; a seal that does "
+        "not recompute is refused). Exactly one of --inventory / "
+        "--discover is required.",
+    )
+    links_check.add_argument(
+        "--discover",
+        action="store_true",
+        help="Discover the inventory statically from --project-root "
+        "under the --inventory-scope declaration instead of loading "
+        "--inventory. Discovery reads and parses source; it never "
+        "runs or imports a test (R1.2).",
+    )
+    links_check.add_argument(
+        "--inventory-scope",
+        type=Path,
+        help="JSON file holding the discovery scope declaration "
+        "(roots, include, exclude) for --discover.",
+    )
+    links_check.add_argument(
+        "--inventory-id",
+        help="The discovered inventory's id, for --discover. The "
+        "inventory is a named document; the id is required so "
+        "repeat runs are byte-identical.",
+    )
+    links_check.add_argument(
+        "--code-revision",
+        help="The code revision the discovered inventory is taken "
+        "at, for --discover. Carried as data, the way a record "
+        "carries its revision: discovery runs no VCS commands.",
+    )
+    links_check.add_argument(
+        "--project-root",
+        type=Path,
+        default=None,
+        help="Project root discovery reads (default: current working directory).",
+    )
+    links_check.add_argument(
+        "--current-inventory",
+        type=Path,
+        help="JSON file holding a later inventory of the same "
+        "scope: the current-tree evidence for the broken judgment "
+        "(R2.1). It can demote a resolved link to broken and never "
+        "upgrades a state.",
+    )
+    links_check.add_argument(
+        "--checkout-revision",
+        help="The checkout's code revision, for the freshness rule "
+        "(R6.2): where it differs from the inventory's revision, "
+        "links touching changed paths are unknown, never resolved "
+        "on the strength of a stale inventory.",
+    )
+    links_check.add_argument(
+        "--changed-paths",
+        type=Path,
+        help="JSON file holding the paths changed between the "
+        "inventory's revision and the checkout's: a list of paths, "
+        "or null when the diff cannot be computed (every link is "
+        "then unknown where the revisions differ). Without it, a "
+        "differing checkout revision is treated as an "
+        "uncomputable diff.",
+    )
+    links_check.add_argument(
+        "--approval",
+        type=Path,
+        action="append",
+        default=[],
+        help="JSON file holding approval records for approved "
+        "non-test verification (R5): one record or a list of "
+        "records. Repeatable. Coverage is computed from the "
+        "records, never from caller assertion.",
+    )
+    links_check.add_argument(
+        "--gap-register",
+        type=Path,
+        help="An existing gap register (GAPS.md). Its rows supply "
+        "the declared scope when --scope is absent, and a closed "
+        "gap whose test no longer resolves is flagged in the "
+        "report (R7.1): never erased, never reopened, never "
+        "silently kept clean. The register is read, never written.",
+    )
+    links_check.add_argument(
+        "--output", type=Path, help="Write the check report here instead of stdout"
+    )
+
     sub.add_parser("demo", help="Run a self-contained AEE demonstration")
     return parser
 
@@ -629,6 +774,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return _review(args)
         if args.command == "execution":
             return _execution(args)
+        if args.command == "links":
+            return _links(args)
         if args.command == "demo":
             return _demo()
     except (
@@ -862,6 +1009,178 @@ def _execution_check(args: argparse.Namespace) -> int:
     if outcomes == {ExecutionOutcome.VERIFIED_PASSING}:
         return 0
     return 1
+
+
+# -- Spec 010 R8: link integrity surfaces -----------------------------------
+
+
+def _links(args: argparse.Namespace) -> int:
+    if args.links_command == "check":
+        return _links_check(args)
+    raise AssertionError("unreachable")
+
+
+# R8's exit contract for `links check`, in the CLI's house shape
+# (0 clean, 1 evidence needed, 2 blocking/error). The blocking
+# findings are the integrity findings that are not a missing link's
+# own report: duplicates on either side, and the R7.1 closed-gap
+# flag. A missing link's findings (link_file_not_in_inventory,
+# link_id_not_in_inventory) ride with the missing state at exit 1.
+# Unlinked managed tests move neither code: they are reported as
+# fact, folded into no verdict (R4.1), the way shared tests are.
+_LINKS_BLOCKING_FINDINGS = frozenset(
+    {
+        CLOSED_GAP_TEST_UNRESOLVED,
+        DUPLICATE_DECLARED_ID,
+        DUPLICATE_DISCOVERED_ID,
+        DUPLICATE_REQUIREMENT_ID,
+    }
+)
+
+
+def _load_links_inventory(path: Path, *, what: str) -> TestInventory:
+    value = _load_json_strict(path, what=what)
+    return TestInventory.from_dict(value, context=what)
+
+
+def _links_check(args: argparse.Namespace) -> int:
+    protected: list[tuple[Path, str]] = []
+    for path, description in (
+        (args.scope, "the --scope file"),
+        (args.inventory, "the --inventory file"),
+        (args.inventory_scope, "the --inventory-scope file"),
+        (args.current_inventory, "the --current-inventory file"),
+        (args.changed_paths, "the --changed-paths file"),
+        (args.gap_register, "the --gap-register file"),
+    ):
+        if path is not None:
+            protected.append((path, description))
+    protected.extend((path, "an --approval file") for path in args.approval)
+    if args.output is not None:
+        _guard_output_path(args.output, protected)
+
+    register: GapRegister | None = None
+    if args.gap_register is not None:
+        register = GapEngine().load_register(args.gap_register)
+    scope: RequirementScope
+    if args.scope is not None:
+        scope = RequirementScope.from_dict(
+            _load_json_strict(args.scope, what="requirement scope"),
+            context="requirement scope",
+        )
+    elif register is not None:
+        scope = scope_from_gap_register(register)
+    else:
+        print(
+            "Error: links check: no requirement scope — pass --scope, "
+            "or --gap-register to declare the scope from a register's "
+            "rows; a check with nothing in scope is an input error, "
+            "never a pass",
+            file=sys.stderr,
+        )
+        return 2
+    if not scope.requirements:
+        print(
+            "Error: links check: the requirement scope is empty — a "
+            "check with nothing in scope is an input error, never a pass",
+            file=sys.stderr,
+        )
+        return 2
+
+    inventory: TestInventory
+    if args.discover and args.inventory is not None:
+        print(
+            "Error: links check: --inventory and --discover are alternatives; pass exactly one",
+            file=sys.stderr,
+        )
+        return 2
+    if args.discover:
+        if args.inventory_scope is None or args.inventory_id is None or args.code_revision is None:
+            print(
+                "Error: links check: --discover requires "
+                "--inventory-scope, --inventory-id, and --code-revision",
+                file=sys.stderr,
+            )
+            return 2
+        declaration = ScopeDeclaration.from_dict(
+            _load_json_strict(args.inventory_scope, what="inventory scope"),
+            context="inventory scope",
+        )
+        root = args.project_root if args.project_root is not None else Path.cwd()
+        inventory = discover_test_inventory(
+            root,
+            declaration,
+            code_revision=args.code_revision,
+            inventory_id=args.inventory_id,
+        )
+    elif args.inventory is not None:
+        inventory = _load_links_inventory(args.inventory, what="test inventory")
+    else:
+        print(
+            "Error: links check: no inventory — pass --inventory, or "
+            "--discover to build one from the project tree",
+            file=sys.stderr,
+        )
+        return 2
+
+    current = (
+        _load_links_inventory(args.current_inventory, what="current test inventory")
+        if args.current_inventory is not None
+        else None
+    )
+    changed_paths: list[str] | None = None
+    if args.changed_paths is not None:
+        raw_changed = _load_json_strict(args.changed_paths, what="changed paths")
+        if raw_changed is not None and not (
+            isinstance(raw_changed, list) and all(isinstance(p, str) for p in raw_changed)
+        ):
+            raise ValueError(
+                "changed paths: the file must hold a list of path strings, "
+                "or null when the diff cannot be computed"
+            )
+        changed_paths = raw_changed
+    approvals: list[VerificationApproval] = []
+    for path in args.approval:
+        value = _load_json_strict(path, what="approval records")
+        documents = value if isinstance(value, list) else [value]
+        for approval_document in documents:
+            approvals.append(
+                VerificationApproval.from_dict(approval_document, context="verification approval")
+            )
+
+    report = check_links(
+        scope,
+        inventory,
+        current=current,
+        checkout_revision=args.checkout_revision,
+        changed_paths=changed_paths,
+        approvals=approvals,
+    )
+    if register is not None:
+        report = flag_unresolved_closed_gaps(report, register)
+    counts = {
+        state.value: sum(1 for resolution in report.resolutions if resolution.state is state)
+        for state in LinkState
+    }
+    document: dict[str, object] = {
+        "schema_version": "1.0",
+        "mode": "links-check",
+        "states": counts,
+        "report": report.to_dict(),
+    }
+    _write_or_print(document, args.output)
+    states = {resolution.state for resolution in report.resolutions}
+    if states & {LinkState.BROKEN, LinkState.AMBIGUOUS} or any(
+        finding.kind in _LINKS_BLOCKING_FINDINGS for finding in report.findings
+    ):
+        return 2
+    if (
+        states & {LinkState.MISSING, LinkState.UNKNOWN}
+        or report.uncovered_requirements
+        or report.coverage == COVERAGE_UNKNOWN
+    ):
+        return 1
+    return 0
 
 
 def _migrate(args: argparse.Namespace) -> int:

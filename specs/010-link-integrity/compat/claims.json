@@ -1,0 +1,108 @@
+{
+  "claims": [
+    {
+      "alternatives": [],
+      "assumptions": [],
+      "boundary": [
+        "specs/010-link-integrity/compat/claims.json"
+      ],
+      "conflicts_with": [],
+      "depends_on": [],
+      "domain": "aee-framework",
+      "evidence": [
+        {
+          "description": "First independent measurement of the fixture quantity.",
+          "direction": "supports",
+          "independent_of": [
+            "compat-lab-b"
+          ],
+          "kind": "observed",
+          "observed_at": "2026-11-20",
+          "ref": "compat/fixtures/measurement-a.json",
+          "source_id": "compat-lab-a",
+          "source_quality": "test"
+        },
+        {
+          "description": "Second independent measurement of the fixture quantity.",
+          "direction": "supports",
+          "kind": "observed",
+          "observed_at": "2026-11-21",
+          "ref": "compat/fixtures/measurement-b.json",
+          "source_id": "compat-lab-b",
+          "source_quality": "primary"
+        }
+      ],
+      "falsification_tests": [
+        "Produce a measurement of the fixture quantity that contradicts the two recorded ones."
+      ],
+      "id": "COMPAT-1",
+      "kind": "observation",
+      "severity": "medium",
+      "source_ref": "specs/010-link-integrity/spec.md R7",
+      "stage": "checked",
+      "status": "supported",
+      "text": "The fixture quantity was measured independently by two sources with agreeing results.",
+      "uncertainty": "low"
+    },
+    {
+      "alternatives": [],
+      "assumptions": [
+        "The single weak source is the only observation available at fixture time."
+      ],
+      "boundary": [
+        "specs/010-link-integrity/compat/claims.json"
+      ],
+      "conflicts_with": [],
+      "depends_on": [],
+      "domain": "aee-framework",
+      "evidence": [
+        {
+          "description": "A single anecdotal report about the fixture process.",
+          "direction": "supports",
+          "kind": "asserted",
+          "observed_at": "2026-11-19",
+          "ref": "compat/fixtures/anecdote.md",
+          "source_id": "compat-anecdote",
+          "source_quality": "unknown"
+        }
+      ],
+      "falsification_tests": [
+        "Run the fixture process under observation and record whether the claim holds."
+      ],
+      "id": "COMPAT-2",
+      "kind": "hypothesis",
+      "severity": "medium",
+      "source_ref": "specs/010-link-integrity/spec.md R7",
+      "stage": "created",
+      "status": "draft",
+      "text": "The fixture process completes without manual intervention.",
+      "uncertainty": "high"
+    },
+    {
+      "alternatives": [],
+      "assumptions": [],
+      "boundary": [
+        "specs/010-link-integrity/compat/claims.json"
+      ],
+      "conflicts_with": [],
+      "depends_on": [],
+      "domain": "aee-framework",
+      "evidence": [],
+      "falsification_tests": [
+        "Inspect the fixture inventory for any record of the claimed property."
+      ],
+      "id": "COMPAT-3",
+      "kind": "observation",
+      "severity": "low",
+      "source_ref": "specs/010-link-integrity/spec.md R7",
+      "stage": "created",
+      "status": "draft",
+      "text": "The fixture inventory records every fixture the process produced.",
+      "uncertainty": "insufficient_evidence"
+    }
+  ],
+  "date": "2026-11-29",
+  "schema_version": "1.0",
+  "spec": "010-link-integrity R7 compatibility fixture: a bundle with no test inventory and no approval records. No claim in this bundle carries link or approval data; it exists so the before/after battery can prove that bundles without inventories or approval records load and score exactly as before (R7.2).",
+  "version": "1.0"
+}

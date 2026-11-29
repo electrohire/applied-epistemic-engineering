@@ -47,6 +47,8 @@ from aee.ledger import (
     assessment_content_digest,
 )
 from aee.link_check import (
+    CLOSED_GAP_TEST_UNRESOLVED,
+    OD_010_3_SETTLED,
     REQUIREMENT_SCOPE_SCHEMA_VERSION,
     InventoryDiff,
     LinkFinding,
@@ -60,6 +62,8 @@ from aee.link_check import (
     check_links,
     diff_collected_inventory,
     diff_inventories,
+    flag_unresolved_closed_gaps,
+    scope_from_gap_register,
 )
 from aee.model import (
     BundleValidationError,
@@ -115,9 +119,11 @@ from aee.verification_approval import (
 )
 
 __all__ = [
+    "CLOSED_GAP_TEST_UNRESOLVED",
     "DEFAULT_LEDGER_PATH",
     "EXECUTION_CONTRACT_NAME",
     "EXECUTION_CONTRACT_VERSION",
+    "OD_010_3_SETTLED",
     "REQUIREMENT_SCOPE_SCHEMA_VERSION",
     "TEST_INVENTORY_SCHEMA_VERSION",
     "VERIFICATION_APPROVAL_SCHEMA_VERSION",
@@ -219,11 +225,13 @@ __all__ = [
     "discover_test_inventory",
     "effective_producer_class",
     "evaluate_approval",
+    "flag_unresolved_closed_gaps",
     "ingest_execution_record",
     "judge_applicability",
     "load_contract_envelope",
     "normalize_claim_id",
     "normalize_source_identity",
+    "scope_from_gap_register",
     "source_identity",
     "validate_evaluator_result",
     "verdict_ceiling",

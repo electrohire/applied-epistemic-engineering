@@ -277,7 +277,10 @@ on main at `11bb6b4` on 2026-11-29; citations are in the claims bundle.
   them carries the qualifier.
 - **OD-010-3** (gate, R8.2): whether per-requirement link state joins
   the Spec 009 evaluator contract as a new contract version, or stays
-  an engine-side report in this spec.
+  an engine-side report in this spec. **SETTLED 2026-11-29 (Phase 4):
+  it stays an engine-side report** — see
+  `od-010-3-addendum.md` in this directory for the decision and its
+  rationale.
 
 ## Claims
 

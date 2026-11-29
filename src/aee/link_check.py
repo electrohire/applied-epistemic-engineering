@@ -117,15 +117,35 @@ Spec 009 and Spec 010 Phase 1 resolved their analogues:
   :class:`TestInventoryBook` makes: there is no link state for
   "judged on tampered input", and inventing one would blur R6.1's
   separation.
+
+Phase 4 adds the gap-register bridge (R7.1) and settles OD-010-3:
+
+- :func:`scope_from_gap_register` reads a gap register's rows as a
+  declared requirement scope — the register is one of the
+  declaration forms R2.1 names (the verification matrix, carried
+  into its generated register) — and
+  :func:`flag_unresolved_closed_gaps` attaches the R7.1 finding: a
+  closed gap whose test no longer resolves is flagged in the link
+  report for a human. The register itself is never touched by this
+  module: the gap is not erased, not reopened, and — because the
+  finding rides in the report — not silently kept clean either.
+  ``gaps.py`` behavior is unchanged; the register's own generation
+  and closure rules are exactly as they were.
+
+- OD-010-3 is settled in this phase (see the gate constant below
+  and ``specs/010-link-integrity/od-010-3-addendum.md``): link
+  state stays an engine-side report and does not join the Spec 009
+  evaluator contract. No contract field is invented for it (R8.2).
 """
 
 from __future__ import annotations
 
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from typing import Any
 
+from aee.gaps import GapRegister
 from aee.model import BundleValidationError, suggest_field_name
 from aee.test_inventory import InventoryEntry, TestInventory
 from aee.verification_approval import ApprovalAttempt, VerificationApproval, approval_coverage
@@ -210,6 +230,36 @@ DUPLICATE_REQUIREMENT_ID = "duplicate_requirement_id"
 DUPLICATE_DISCOVERED_ID = "duplicate_discovered_id"
 LINK_FILE_NOT_IN_INVENTORY = "link_file_not_in_inventory"
 LINK_ID_NOT_IN_INVENTORY = "link_id_not_in_inventory"
+
+# The R7.1 finding kind (Phase 4): a gap register's closed gap whose
+# test no longer resolves against the managed inventory.
+CLOSED_GAP_TEST_UNRESOLVED = "closed_gap_test_unresolved"
+
+# -- The OD-010-3 gate --------------------------------------------------
+#
+# OD-010-3 (whether per-requirement link state joins the Spec 009
+# evaluator contract as a new contract version, or stays an
+# engine-side report in this spec) is SETTLED in this phase, the way
+# OD-009-2 was settled in the evaluator's own change: link state
+# stays an engine-side report. It does not join the
+# ``aee.execution-evidence`` contract, and this spec invents no
+# field the contract does not have (R8.2). The rationale, in brief:
+# the contract carries per-requirement *execution* outcomes for
+# evaluator composition, and R6.1 forbids merging the two
+# vocabularies — a combined envelope would put them in one document
+# and invite exactly the substitution R6.1 prohibits; the contract
+# is a released, strictly loaded surface the evaluator validates in
+# three implementations, and a new version is a cost every consumer
+# pays for data no consumer requests (nothing in the evaluator's
+# phase model gates on link integrity; the check is a repository
+# judgment the engine's own CLI makes); and the decision is
+# reversible — a future consumer (the extension preflight is the
+# plausible one) can publish a new contract version then, settled
+# in the evaluator's own change as OD-009-2 was. The full record is
+# specs/010-link-integrity/od-010-3-addendum.md. This constant is
+# the gate, in code, the way OD_010_1_SETTLED and OD_010_2_SETTLED
+# are for their decisions: a contract change is what flips it.
+OD_010_3_SETTLED = True
 
 # Rename-candidate bases (R3.2).
 SAME_LOCATION = "same_location"
@@ -840,6 +890,113 @@ def _freshness_demotion(
         f"{', '.join(hits)} changed between them, so the link is unknown, "
         "never resolved on the strength of a stale inventory (R6.2)",
     )
+
+
+# -- Gap-register integration (R7.1) --------------------------------------
+
+
+def scope_from_gap_register(register: GapRegister) -> RequirementScope:
+    """Read a gap register's rows as a declared requirement scope.
+
+    The register is generated from a verification matrix, and the
+    matrix is one of the declaration forms R2.1 names: each row
+    declares a link from its requirement to its test. The register
+    carries that declaration in its entries — the requirement text
+    is the identity the register itself keys preservation on beside
+    the test ID — so each entry becomes a declaration under its
+    requirement text, with rows naming the same requirement merged
+    in register order, exactly as a duplicated declaration in a
+    scope document is merged by the check (and flagged there).
+    Entries naming no test contribute a declaration with no links:
+    the requirement is in scope, and uncovered unless an approval
+    covers it.
+    """
+    merged: dict[str, list[str]] = {}
+    for entry in register.entries:
+        test_ids = merged.setdefault(entry.requirement, [])
+        if entry.test_id:
+            test_ids.append(entry.test_id)
+    return RequirementScope(
+        requirements=tuple(
+            RequirementDeclaration(requirement_id=requirement, test_ids=tuple(test_ids))
+            for requirement, test_ids in merged.items()
+        )
+    )
+
+
+def flag_unresolved_closed_gaps(report: LinkReport, register: GapRegister) -> LinkReport:
+    """Attach the R7.1 findings to ``report``: one per closed gap in
+    ``register`` whose test does not resolve in the report.
+
+    A closed gap is a closure a human (or a passing-string match)
+    already recorded. When the test it closed on no longer resolves
+    — deleted, renamed, never in the inventory, or not uniquely
+    named — the closure's ground is gone, and R7.1 admits exactly
+    one treatment: the gap is **flagged** as a finding for a human,
+    in the link report. It is never silently reopened (the register
+    is not modified; this function reads it) and never silently
+    kept clean (the finding is in the report, and the `aee links
+    check` exit contract treats it as blocking). A closed gap whose
+    test resolves carries no finding; an open gap carries none
+    either — it is already open, in the register's own terms.
+
+    Returns a new report; the input report is unchanged.
+    """
+    resolved_ids = {
+        resolution.test_id
+        for resolution in report.resolutions
+        if resolution.state is LinkState.RESOLVED
+    }
+    states_by_id: dict[str, list[str]] = {}
+    for resolution in report.resolutions:
+        states_by_id.setdefault(resolution.test_id, []).append(resolution.state.value)
+    findings: list[LinkFinding] = []
+    for entry in register.closed_gaps:
+        if entry.test_id and entry.test_id in resolved_ids:
+            continue
+        locations = [f"gap register entry {entry.id}"]
+        if entry.closed_at:
+            locations.append(f"closed at {entry.closed_at}")
+        if not entry.test_id:
+            detail = "the entry names no test ID, so no test resolves for it"
+        elif entry.test_id in states_by_id:
+            states = ", ".join(sorted(set(states_by_id[entry.test_id])))
+            detail = (
+                f"its link state against inventory {report.inventory_id!r} "
+                f"is {states}, not resolved"
+            )
+        else:
+            detail = (
+                f"the test is not among the links the checked scope "
+                f"declares against inventory {report.inventory_id!r}"
+            )
+        findings.append(
+            LinkFinding(
+                kind=CLOSED_GAP_TEST_UNRESOLVED,
+                message=(
+                    f"gap {entry.id} is closed on test {entry.test_id!r} "
+                    f"(requirement: {entry.requirement!r}), but {detail}; "
+                    "the closure is flagged for a human — the gap is not "
+                    "reopened and the closure is not kept clean (R7.1)"
+                ),
+                test_id=entry.test_id or None,
+                locations=tuple(locations),
+            )
+        )
+    if not findings:
+        return report
+    merged = tuple(
+        sorted(
+            (*report.findings, *findings),
+            key=lambda finding: (
+                finding.kind,
+                finding.test_id or "",
+                finding.requirement_id or "",
+                finding.locations,
+            ),
+        )
+    )
+    return replace(report, findings=merged)
 
 
 # -- Inventory diffing (R3.2) --------------------------------------------
