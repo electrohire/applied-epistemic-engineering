@@ -99,6 +99,13 @@ def test_live_assessment_reproduces_the_after_fixture(
     # passes the absolute one. That is the invocation, not the
     # assessment content — normalize exactly that one field.
     live["metadata"]["input"] = after["metadata"]["input"]
+    # metadata.engine_version stamps the producing engine (Spec 002
+    # FR-4): the fixture was captured by the 1.6.0 engine and a live
+    # run after a release stamps the new version. That is the stamp
+    # doing its job, not a scoring change — normalize exactly that
+    # one field, as with the input path above. Everything else —
+    # methodology, scores, outcome — must reproduce byte-for-byte.
+    live["metadata"]["engine_version"] = after["metadata"]["engine_version"]
     assert _canonical(_content(live)) == _canonical(_content(after))
 
 
