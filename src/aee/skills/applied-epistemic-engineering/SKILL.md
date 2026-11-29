@@ -71,6 +71,25 @@ scope. A requirement with no record is `missing`, an unparseable record is
 `untrusted` — none of these is a pass, and no outcome is upgraded by another
 record's pass.
 
+## Link integrity
+
+An execution record says a test ran; it does not say the test a requirement
+names exists. Link integrity checks the declarations against a discovered
+inventory of the tests a project actually has — discovered statically, by
+reading and parsing source, never by running or importing a test. One
+operation works with inventories, with or without Spec Kit:
+
+- `aee links check --scope <scope.json> --inventory <inventory.json> [--current-inventory <inventory.json>] [--checkout-revision <rev>] [--changed-paths <paths.json>] [--approval <approvals.json>] [--gap-register <GAPS.md>]` — Check requirement-to-test links against a discovered test inventory (Spec 010 R8): each declared link is resolved, missing, ambiguous, broken, or unknown, with the integrity findings, the unlinked managed tests, and the uncovered accepted requirements reported as separate sections, and approval coverage carrying its provenance qualifier. Link states are not execution outcomes: a resolved link never upgrades an execution outcome, and no link defaults to resolved. Exit 0 when every declared link is resolved, coverage is known, and there are no findings and no uncovered requirements; exit 1 when any link is missing or unknown, any requirement is uncovered, or coverage is unknown (evidence is needed); exit 2 when any link is broken or ambiguous, a duplicate or closed-gap finding is reported, or the input is in error.
+
+A requirement may be covered without a test only by an approval record: a
+named human approver, distinct from the record's producer, approving a named
+method with inspectable provenance. Until approver authentication is settled,
+that provenance is recorded-but-unauthenticated and coverage resting on it
+carries the qualifier. A closed gap whose test no longer resolves is flagged
+in the report — never erased, never reopened, and never silently kept clean.
+Present link states and execution outcomes side by side for a requirement;
+neither stands in for the other.
+
 ## Explain the result
 
 Give the requested user a plain-language account: what was checked, what the

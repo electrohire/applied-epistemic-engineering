@@ -1,0 +1,444 @@
+{
+  "schema_version": "1.0",
+  "methodology_version": "2.1",
+  "project": "spec010-compat",
+  "phase": "after_plan",
+  "outcome": "iterate",
+  "summary": "Assessed 3 claim(s); found 4 failure mode(s); 2 claim(s) below the 0.70 confidence threshold. Draft cap: 2 draft claim(s) capped at gather_evidence/iterate (FR-2.3). Stage cap: 3 claim(s) below stage 'explained'; the outcome cannot be 'pass' (Spec 004 R1.4). Stage caps applied: 1 claim(s) reported below their author-declared status or in qualified form (Spec 004 R1.3). Not understood: 4 residual unknown(s) are recorded on this assessment (Spec 004 R5.2). Lane 1 (machine verification): outcome iterate; 1 claim(s) at or above the 0.70 threshold, 2 below. Lane 2 (human acceptance): stages by effective stage: created 2, checked 1. Lane-2 lag: 3 claim(s) below explained; 1 verified but unexplained; 1 stage-capped.",
+  "created_at": "2026-11-29T18:14:00.863608Z",
+  "claims": [
+    {
+      "id": "COMPAT-1",
+      "text": "The fixture quantity was measured independently by two sources with agreeing results.",
+      "kind": "observation",
+      "status": "supported",
+      "boundary": [
+        "specs/010-link-integrity/compat/claims.json"
+      ],
+      "depends_on": [],
+      "conflicts_with": [],
+      "evidence": [
+        {
+          "ref": "compat/fixtures/measurement-a.json",
+          "kind": "observed",
+          "direction": "supports",
+          "source_quality": "test",
+          "description": "First independent measurement of the fixture quantity.",
+          "source_id": "compat-lab-a",
+          "independent_of": [
+            "compat-lab-b"
+          ],
+          "observed_at": "2026-11-20",
+          "content_hash": null
+        },
+        {
+          "ref": "compat/fixtures/measurement-b.json",
+          "kind": "observed",
+          "direction": "supports",
+          "source_quality": "primary",
+          "description": "Second independent measurement of the fixture quantity.",
+          "source_id": "compat-lab-b",
+          "independent_of": [],
+          "observed_at": "2026-11-21",
+          "content_hash": null
+        }
+      ],
+      "assumptions": [],
+      "alternatives": [],
+      "falsification_tests": [
+        "Produce a measurement of the fixture quantity that contradicts the two recorded ones."
+      ],
+      "uncertainty": "low",
+      "severity": "medium",
+      "source_ref": "specs/010-link-integrity/spec.md R7",
+      "domain": "aee-framework",
+      "confidence": 0.9500000000000001,
+      "confidence_band": "high",
+      "failures": [
+        {
+          "id": "AEE-COMPAT-1-STAGE-CAP",
+          "claim_id": "COMPAT-1",
+          "challenge": "Stage cap",
+          "breakpoint": "Stage cap (Spec 004 R1.3): claim at stage 'checked' may not report status 'supported'; reported as 'partially_supported' (policy verdict ceiling: challenge); the cap lifts with a recorded explanation event (exposition evidence by a named human, Spec 004 R3) (Spec 004 R1.3)",
+          "severity": "low",
+          "category": "stage_cap",
+          "recovery_hint": "Record the stage event that lifts the cap: a recorded explanation event (exposition evidence by a named human, Spec 004 R3).",
+          "resolved": false,
+          "disposition": null
+        },
+        {
+          "id": "AEE-COMPAT-1-VERIFIED-UNEXPLAINED",
+          "claim_id": "COMPAT-1",
+          "challenge": "Verified but unexplained",
+          "breakpoint": "Claim is at stage 'checked' or beyond with no exposition evidence: machines have checked it, no named human has explained it (Spec 004 R3.3)",
+          "severity": "medium",
+          "category": "verified_unexplained",
+          "recovery_hint": "Record exposition evidence by a named human (an identity-registry id) explaining the claim, why the evidence supports it, and where its boundary lies.",
+          "resolved": false,
+          "disposition": null
+        }
+      ],
+      "metadata": {},
+      "dispositions": [],
+      "stage": "checked",
+      "stage_events": [],
+      "headline": false,
+      "role": null
+    },
+    {
+      "id": "COMPAT-2",
+      "text": "The fixture process completes without manual intervention.",
+      "kind": "hypothesis",
+      "status": "draft",
+      "boundary": [
+        "specs/010-link-integrity/compat/claims.json"
+      ],
+      "depends_on": [],
+      "conflicts_with": [],
+      "evidence": [
+        {
+          "ref": "compat/fixtures/anecdote.md",
+          "kind": "asserted",
+          "direction": "supports",
+          "source_quality": "unknown",
+          "description": "A single anecdotal report about the fixture process.",
+          "source_id": "compat-anecdote",
+          "independent_of": [],
+          "observed_at": "2026-11-19",
+          "content_hash": null
+        }
+      ],
+      "assumptions": [
+        "The single weak source is the only observation available at fixture time."
+      ],
+      "alternatives": [],
+      "falsification_tests": [
+        "Run the fixture process under observation and record whether the claim holds."
+      ],
+      "uncertainty": "high",
+      "severity": "medium",
+      "source_ref": "specs/010-link-integrity/spec.md R7",
+      "domain": "aee-framework",
+      "confidence": 0.31375000000000003,
+      "confidence_band": "low",
+      "failures": [
+        {
+          "id": "AEE-COMPAT-2-DRAFT-CAP",
+          "claim_id": "COMPAT-2",
+          "challenge": "Draft outcome cap",
+          "breakpoint": "Claim status is draft: the assessment outcome is capped at gather_evidence/iterate and policy verdicts below accept regardless of score (Spec 003 FR-2.3); a human ratification (status change) lifts the cap",
+          "severity": "low",
+          "category": "draft_cap",
+          "recovery_hint": "Ratify the claim (change its status from draft) to lift the cap.",
+          "resolved": false,
+          "disposition": null
+        }
+      ],
+      "metadata": {},
+      "dispositions": [],
+      "stage": "created",
+      "stage_events": [],
+      "headline": false,
+      "role": null
+    },
+    {
+      "id": "COMPAT-3",
+      "text": "The fixture inventory records every fixture the process produced.",
+      "kind": "observation",
+      "status": "draft",
+      "boundary": [
+        "specs/010-link-integrity/compat/claims.json"
+      ],
+      "depends_on": [],
+      "conflicts_with": [],
+      "evidence": [],
+      "assumptions": [],
+      "alternatives": [],
+      "falsification_tests": [
+        "Inspect the fixture inventory for any record of the claimed property."
+      ],
+      "uncertainty": "insufficient_evidence",
+      "severity": "low",
+      "source_ref": "specs/010-link-integrity/spec.md R7",
+      "domain": "aee-framework",
+      "confidence": 0.125,
+      "confidence_band": "low",
+      "failures": [
+        {
+          "id": "AEE-COMPAT-3-DRAFT-CAP",
+          "claim_id": "COMPAT-3",
+          "challenge": "Draft outcome cap",
+          "breakpoint": "Claim status is draft: the assessment outcome is capped at gather_evidence/iterate and policy verdicts below accept regardless of score (Spec 003 FR-2.3); a human ratification (status change) lifts the cap",
+          "severity": "low",
+          "category": "draft_cap",
+          "recovery_hint": "Ratify the claim (change its status from draft) to lift the cap.",
+          "resolved": false,
+          "disposition": null
+        }
+      ],
+      "metadata": {},
+      "dispositions": [],
+      "stage": "created",
+      "stage_events": [],
+      "headline": false,
+      "role": null
+    }
+  ],
+  "scores": {
+    "COMPAT-1": {
+      "claim_id": "COMPAT-1",
+      "direct_score": 0.9500000000000001,
+      "propagated_score": 0.9500000000000001,
+      "band": "high",
+      "components": {
+        "evidence": 1.0,
+        "independence": 1.0,
+        "falsifiability": 1.0,
+        "boundary": 0.5,
+        "contradiction_penalty": 0
+      },
+      "declared_state": {
+        "status": "supported",
+        "uncertainty": "low",
+        "severity": "medium",
+        "conflicts_with": []
+      },
+      "propagation": {
+        "status": "propagated",
+        "cycle_component": []
+      },
+      "notes": [
+        "Independence basis: declared (independent_of declarations honored)",
+        "Boundary entry 'specs/010-link-integrity/compat/claims.json' earns partial credit (FR-8.7): failed criteria: placeholder content",
+        "Stage cap (Spec 004 R1.3): claim at stage 'checked' may not report status 'supported'; reported as 'partially_supported' (policy verdict ceiling: challenge)"
+      ]
+    },
+    "COMPAT-2": {
+      "claim_id": "COMPAT-2",
+      "direct_score": 0.31375000000000003,
+      "propagated_score": 0.31375000000000003,
+      "band": "low",
+      "components": {
+        "evidence": 0.025000000000000022,
+        "independence": 0.5,
+        "falsifiability": 1.0,
+        "boundary": 0.5,
+        "contradiction_penalty": 0
+      },
+      "declared_state": {
+        "status": "draft",
+        "uncertainty": "high",
+        "severity": "medium",
+        "conflicts_with": []
+      },
+      "propagation": {
+        "status": "propagated",
+        "cycle_component": []
+      },
+      "notes": [
+        "No observed supporting evidence",
+        "Fewer than two independent supporting sources",
+        "Independence basis: inferred-from-references (distinct references counted as independent; may overstate independence when references share an origin)",
+        "Boundary entry 'specs/010-link-integrity/compat/claims.json' earns partial credit (FR-8.7): failed criteria: placeholder content"
+      ]
+    },
+    "COMPAT-3": {
+      "claim_id": "COMPAT-3",
+      "direct_score": 0.125,
+      "propagated_score": 0.125,
+      "band": "low",
+      "components": {
+        "evidence": 0.0,
+        "independence": 0.0,
+        "falsifiability": 0.5,
+        "boundary": 0.5,
+        "contradiction_penalty": 0
+      },
+      "declared_state": {
+        "status": "draft",
+        "uncertainty": "insufficient_evidence",
+        "severity": "low",
+        "conflicts_with": []
+      },
+      "propagation": {
+        "status": "propagated",
+        "cycle_component": []
+      },
+      "notes": [
+        "No supporting evidence",
+        "Fewer than two independent supporting sources",
+        "Independence basis: none (no identifiable supporting sources)",
+        "Falsification test 'Inspect the fixture inventory for any record of the claimed property.' earns partial credit (FR-8.7): failed criteria: no checkable condition (no numeric bound, comparator, or observation/action term)",
+        "Boundary entry 'specs/010-link-integrity/compat/claims.json' earns partial credit (FR-8.7): failed criteria: placeholder content"
+      ]
+    }
+  },
+  "verdicts": {},
+  "recoveries": [
+    {
+      "failure_id": "AEE-COMPAT-1-VERIFIED-UNEXPLAINED",
+      "claim_id": "COMPAT-1",
+      "strategy": "define_falsifier",
+      "action": "Record exposition evidence by a named human (an identity-registry id) explaining the claim, why the evidence supports it, and where its boundary lies.",
+      "priority": 3,
+      "verification": "A concrete observation that would refute the claim is documented."
+    },
+    {
+      "failure_id": "AEE-COMPAT-1-STAGE-CAP",
+      "claim_id": "COMPAT-1",
+      "strategy": "define_falsifier",
+      "action": "Record the stage event that lifts the cap: a recorded explanation event (exposition evidence by a named human, Spec 004 R3).",
+      "priority": 4,
+      "verification": "A concrete observation that would refute the claim is documented."
+    },
+    {
+      "failure_id": "AEE-COMPAT-2-DRAFT-CAP",
+      "claim_id": "COMPAT-2",
+      "strategy": "define_falsifier",
+      "action": "Ratify the claim (change its status from draft) to lift the cap.",
+      "priority": 4,
+      "verification": "A concrete observation that would refute the claim is documented."
+    },
+    {
+      "failure_id": "AEE-COMPAT-3-DRAFT-CAP",
+      "claim_id": "COMPAT-3",
+      "strategy": "define_falsifier",
+      "action": "Ratify the claim (change its status from draft) to lift the cap.",
+      "priority": 4,
+      "verification": "A concrete observation that would refute the claim is documented."
+    }
+  ],
+  "metadata": {
+    "threshold": 0.7,
+    "input": "specs/010-link-integrity/compat/claims.json",
+    "ledger": {
+      "mode": "disabled",
+      "path": null
+    },
+    "as_of": "2026-11-29T00:00:00Z",
+    "engine_version": "1.6.0"
+  },
+  "reported_statuses": {
+    "COMPAT-1": "partially_supported",
+    "COMPAT-2": "draft",
+    "COMPAT-3": "draft"
+  },
+  "stage_caps": [
+    {
+      "claim_id": "COMPAT-1",
+      "stage": "checked",
+      "author_status": "supported",
+      "reported_status": "partially_supported",
+      "verdict_ceiling": "challenge",
+      "qualified_supported": false,
+      "note": "Stage cap (Spec 004 R1.3): claim at stage 'checked' may not report status 'supported'; reported as 'partially_supported' (policy verdict ceiling: challenge)",
+      "lifting_event": "a recorded explanation event (exposition evidence by a named human, Spec 004 R3)"
+    }
+  ],
+  "not_understood": [
+    "COMPAT-1: Stage cap (Spec 004 R1.3): claim at stage 'checked' may not report status 'supported'; reported as 'partially_supported' (policy verdict ceiling: challenge)",
+    "COMPAT-1: verified but unexplained - no named human has explained this claim, so what the check establishes is narrower than the claim's wording suggests.",
+    "COMPAT-2: propagated score 0.314 is below the 0.70 threshold - the claim is not established by its evidence as recorded.",
+    "COMPAT-3: propagated score 0.125 is below the 0.70 threshold - the claim is not established by its evidence as recorded."
+  ],
+  "lanes": {
+    "lane_1": {
+      "label": "machine verification",
+      "outcome": "iterate",
+      "threshold": 0.7,
+      "claims_at_or_above_threshold": 1,
+      "claims_below_threshold": 2
+    },
+    "lane_2": {
+      "label": "human acceptance",
+      "stage_counts": {
+        "created": 2,
+        "checked": 1,
+        "explained": 0,
+        "accepted": 0,
+        "digested": 0
+      },
+      "claims_below_explained": 3,
+      "exposition_covered_claims": 0,
+      "exposition_missing_claims": 3,
+      "verified_unexplained_claims": 1,
+      "stage_capped_claims": 1,
+      "attribution_contested_claims": 0
+    },
+    "per_claim": {
+      "COMPAT-1": {
+        "lane_1": {
+          "score": 0.9500000000000001,
+          "direct_score": 0.9500000000000001,
+          "author_status": "supported",
+          "at_or_above_threshold": true
+        },
+        "lane_2": {
+          "stage": "checked",
+          "stored_stage": "checked",
+          "stage_capped": true,
+          "cap_reasons": [
+            "Stage cap (Spec 004 R1.3): claim at stage 'checked' may not report status 'supported'; reported as 'partially_supported' (policy verdict ceiling: challenge)"
+          ],
+          "exposition": false,
+          "explainers": [],
+          "verified_unexplained": true,
+          "attribution_contested": false
+        }
+      },
+      "COMPAT-2": {
+        "lane_1": {
+          "score": 0.31375000000000003,
+          "direct_score": 0.31375000000000003,
+          "author_status": "draft",
+          "at_or_above_threshold": false
+        },
+        "lane_2": {
+          "stage": "created",
+          "stored_stage": "created",
+          "stage_capped": false,
+          "cap_reasons": [],
+          "exposition": false,
+          "explainers": [],
+          "verified_unexplained": false,
+          "attribution_contested": false
+        }
+      },
+      "COMPAT-3": {
+        "lane_1": {
+          "score": 0.125,
+          "direct_score": 0.125,
+          "author_status": "draft",
+          "at_or_above_threshold": false
+        },
+        "lane_2": {
+          "stage": "created",
+          "stored_stage": "created",
+          "stage_capped": false,
+          "cap_reasons": [],
+          "exposition": false,
+          "explainers": [],
+          "verified_unexplained": false,
+          "attribution_contested": false
+        }
+      }
+    }
+  },
+  "digestion": {
+    "COMPAT-1": {
+      "stage": "checked",
+      "exposition_present": false,
+      "explainers": []
+    },
+    "COMPAT-2": {
+      "stage": "created",
+      "exposition_present": false,
+      "explainers": []
+    },
+    "COMPAT-3": {
+      "stage": "created",
+      "exposition_present": false,
+      "explainers": []
+    }
+  }
+}
