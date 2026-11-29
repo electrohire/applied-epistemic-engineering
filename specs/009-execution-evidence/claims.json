@@ -1,0 +1,205 @@
+{
+  "claims": [
+    {
+      "alternatives": [],
+      "assumptions": [
+        "A concept could hide under vocabulary the grep did not cover; the Evidence field read is the stronger half of the evidence."
+      ],
+      "boundary": [
+        "src/aee/model.py Evidence dataclass field set",
+        "repository grep over src/aee for execution-record vocabulary"
+      ],
+      "conflicts_with": [],
+      "depends_on": [],
+      "domain": "aee-framework",
+      "evidence": [
+        {
+          "description": "The Evidence dataclass carries ref, kind, direction, source_quality, description, source_id, independent_of, observed_at, content_hash and the checker-set content_hash_status. No field names a command, an exit status, a code revision, a test inventory, or a producer.",
+          "direction": "supports",
+          "kind": "observed",
+          "ref": "src/aee/model.py Evidence dataclass (line 336)",
+          "source_id": "code-read-main-44d1ab8-2026-11-29",
+          "source_quality": "artifact"
+        },
+        {
+          "description": "Grep for exit_status, tree_hash and code_revision across src/aee returns zero hits.",
+          "direction": "supports",
+          "kind": "observed",
+          "ref": "repository grep over src/aee, 2026-11-29",
+          "source_id": "grep-src-aee-2026-11-29",
+          "source_quality": "test"
+        }
+      ],
+      "falsification_tests": [
+        "Show a type, field, or module in the current engine that represents a command execution bound to a code revision."
+      ],
+      "id": "TA-009-01",
+      "kind": "observation",
+      "severity": "high",
+      "source_ref": "specs/009-execution-evidence/spec.md",
+      "status": "supported",
+      "text": "The engine has no execution record: nothing represents a command that ran, its exit status, or the code revision it ran against.",
+      "uncertainty": "medium"
+    },
+    {
+      "alternatives": [],
+      "assumptions": [],
+      "boundary": [
+        "src/aee/evidence_check.py module docstring and finding categories"
+      ],
+      "conflicts_with": [],
+      "depends_on": [
+        "TA-009-01"
+      ],
+      "domain": "aee-framework",
+      "evidence": [
+        {
+          "description": "evidence_check.py (Spec 002 FR-3) resolves local refs inside the project root with path-safety discipline, recomputes SHA-256 content hashes, reports URL refs unresolvable_offline, and derives source quality. Its finding categories are about refs and hashes; none binds evidence to an execution or a revision.",
+          "direction": "supports",
+          "kind": "observed",
+          "ref": "src/aee/evidence_check.py module docstring and finding categories",
+          "source_id": "code-read-main-44d1ab8-2026-11-29",
+          "source_quality": "artifact"
+        }
+      ],
+      "falsification_tests": [
+        "Show an evidence-check finding that turns on what command ran or what revision was checked out when the evidence was produced."
+      ],
+      "id": "TA-009-02",
+      "kind": "observation",
+      "severity": "high",
+      "source_ref": "specs/009-execution-evidence/spec.md",
+      "status": "supported",
+      "text": "Evidence checking verifies files, not executions: it binds evidence to a file's bytes, never to a run or a revision.",
+      "uncertainty": "low"
+    },
+    {
+      "alternatives": [],
+      "assumptions": [],
+      "boundary": [
+        "src/aee/scoring.py freshness computation (fresh/recent/stale by observed_at against as_of)"
+      ],
+      "conflicts_with": [],
+      "depends_on": [],
+      "domain": "aee-framework",
+      "evidence": [
+        {
+          "description": "scoring.py computes a freshness penalty from observed_at dates against an as_of instant, classing support fresh, recent, stale or unknown, with unknown counted as stale (FR-8.6). No input compares the code, tests, or configuration then and now.",
+          "direction": "supports",
+          "kind": "observed",
+          "ref": "src/aee/scoring.py _freshness_penalty and its call site",
+          "source_id": "code-read-main-44d1ab8-2026-11-29",
+          "source_quality": "artifact"
+        }
+      ],
+      "falsification_tests": [
+        "Show a freshness or scoring path that marks evidence stale because a relevant code or test file changed after observed_at."
+      ],
+      "id": "TA-009-03",
+      "kind": "observation",
+      "severity": "high",
+      "source_ref": "specs/009-execution-evidence/spec.md",
+      "status": "supported",
+      "text": "Freshness is date-based only: nothing asks whether the code or tests changed since the evidence was produced.",
+      "uncertainty": "low"
+    },
+    {
+      "alternatives": [],
+      "assumptions": [
+        "Grounded partly in issue #59's audit rather than a fresh line-by-line read of gaps.py in this session; flagged so the assessment can weigh it."
+      ],
+      "boundary": [
+        "src/aee/gaps.py gap-register construction from verification matrices"
+      ],
+      "conflicts_with": [],
+      "depends_on": [],
+      "domain": "aee-framework",
+      "evidence": [
+        {
+          "description": "Issue #59's own audit, consistent with gaps.py's construction: the gap register is generated from verification matrices and stable test IDs. Existence of a runnable test behind an ID is asserted by the matrix, not discovered from the test tree.",
+          "direction": "supports",
+          "kind": "observed",
+          "ref": "src/aee/gaps.py; engine issue #59 problem statement",
+          "source_id": "code-read-main-44d1ab8-2026-11-29",
+          "source_quality": "artifact"
+        }
+      ],
+      "falsification_tests": [
+        "Show the gap register failing a requirement whose linked test ID does not resolve to a discovered, runnable test."
+      ],
+      "id": "TA-009-04",
+      "kind": "observation",
+      "severity": "medium",
+      "source_ref": "specs/009-execution-evidence/spec.md",
+      "status": "supported",
+      "text": "Requirement/test links are declared in matrices, not discovery-backed: a textual test ID does not establish that a runnable test exists.",
+      "uncertainty": "medium"
+    },
+    {
+      "alternatives": [],
+      "assumptions": [],
+      "boundary": [
+        "spec-kit-evaluator result phase vocabulary"
+      ],
+      "conflicts_with": [],
+      "depends_on": [],
+      "domain": "aee-framework",
+      "evidence": [
+        {
+          "description": "The evaluator's phases are after_* values (after_specify, after_plan, and their siblings). No preflight or execution phase exists in its vocabulary, so representing a before-work decision needs either a new phase or a deliberately compatible envelope use.",
+          "direction": "supports",
+          "kind": "observed",
+          "ref": "spec-kit-evaluator phase constants, grep 2026-11-29",
+          "source_id": "grep-evaluator-2026-11-29",
+          "source_quality": "test"
+        }
+      ],
+      "falsification_tests": [
+        "Show a preflight or execution phase in the evaluator's current released vocabulary."
+      ],
+      "id": "TA-009-05",
+      "kind": "observation",
+      "severity": "medium",
+      "source_ref": "specs/009-execution-evidence/spec.md",
+      "status": "supported",
+      "text": "The evaluator's result phases are after-the-fact only; no preflight or execution phase exists.",
+      "uncertainty": "low"
+    },
+    {
+      "alternatives": [],
+      "assumptions": [
+        "Asserted from the issue record, which cites the benchmark repo's investigation and audit; not re-derived from the raw run artifacts in this session."
+      ],
+      "boundary": [
+        "spec-kit-aee-benchmark study-01 retained record, as cited in engine issues #57 and #58"
+      ],
+      "conflicts_with": [],
+      "depends_on": [],
+      "domain": "aee-framework",
+      "evidence": [
+        {
+          "description": "The benchmark validity follow-up recorded in issue #57: the baseline accepted 9 of 12 hidden checkpoints; both structured arms accepted zero, with all 24 structured checkpoints ungraded because collection failed (22 missing modules, two import-time NameErrors); only 6 of 48 planned AEE assessments ran. The record could not distinguish a failed collection from a run that never happened.",
+          "direction": "supports",
+          "kind": "asserted",
+          "ref": "engine issue #57 benchmark validity follow-up, citing the spec-kit-aee-benchmark investigation and post-run audit",
+          "source_id": "issue-57-followup-2026-10-18",
+          "source_quality": "secondary"
+        }
+      ],
+      "falsification_tests": [
+        "Show, from the retained study-01 record, that the structured arms' collection failures were in fact recorded distinctly from non-execution at the time."
+      ],
+      "id": "TA-009-06",
+      "kind": "observation",
+      "severity": "high",
+      "source_ref": "specs/009-execution-evidence/spec.md",
+      "status": "supported",
+      "text": "The motivating failure is on record: in the 2026-10 benchmark, structured-arm checkpoints went ungraded because collection failed, and the record could not distinguish failed collection from work never executed.",
+      "uncertainty": "medium"
+    }
+  ],
+  "date": "2026-11-29",
+  "schema_version": "1.0",
+  "spec": "009-execution-evidence",
+  "version": "0.1.0"
+}
