@@ -5,11 +5,47 @@ and [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+## [1.7.0] - 2026-11-29
+
+### Added
+
+- Execution evidence (Spec 009): versioned, content-hash-sealed
+  execution records (`aee execution ingest`) that capture a run's
+  command, exit status, timing, code revision, dirty-tree scope,
+  requirement and test IDs, test inventory, and artifact hashes
+  without executing anything at ingest time, and `aee execution
+  check`, which judges each requirement's evidence for
+  applicability and freshness and composes outcomes
+  (`verified_passing`, `failed`, `collection_error`, `incomplete`,
+  `stale`, `untrusted`, `unknown`, `missing`) that never default
+  to a pass. Producer classes (`trusted_ci`, `locally_observed`,
+  `agent_asserted`) are recorded on every record; what establishes
+  `trusted_ci` remains an open decision (OD-009-1) and the cap
+  ships in force. `aee execution check --contract-output` also
+  emits the versioned evaluator contract envelope
+  (`aee.execution-evidence` v1.0), composed by the evaluator
+  extension at existing phases.
+- Link integrity (Spec 010): a managed test inventory built by
+  static discovery (`aee links check --discover`) or loaded from a
+  sealed inventory document, link resolution of every declared
+  requirement-to-test link (`resolved`, `missing`, `ambiguous`,
+  `broken`, `unknown`), integrity findings (duplicate IDs on
+  either side, deletions, rename candidates that are never
+  silently re-linked), orphan and uncovered-requirement reporting
+  that stays `unknown` on an incomplete inventory, and sealed
+  approval records for approved non-test verification (no
+  self-approval; agent-asserted approvals do not cover; approvals
+  carry the recorded-but-unauthenticated qualifier while OD-010-2
+  is unsettled). Existing gap registers are read, never rewritten:
+  a closed gap whose test no longer resolves is flagged, never
+  erased. The methodology version is unchanged (2.1) and
+  historical scores are byte-stable.
+
+### Changed
+
 - Document installation by name after one-time publisher catalog registration;
   clarify that the current community catalog remains discovery-only and that
   AEE provisions runtime dependencies on first use.
-
-### Changed
 - Remove company branding from the README, documentation prose, API description,
   and documentation repository label while preserving copyright, attribution,
   and repository URLs.

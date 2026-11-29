@@ -42,3 +42,14 @@ same terms, and pins R7.2's other half — in the new `aee execution
 check` surface only, the record-less bundle's requirements report
 `missing` execution outcomes. The bundle's own assessment carries no
 execution term, before or after.
+
+## Release note (engine 1.7.0, 2026-11-29)
+
+The frozen pair above was captured by the 1.6.0 engine, before this
+spec's surfaces shipped. At the 1.7.0 release the battery was
+re-run live: the assessment reproduces the after fixture byte-for-
+byte apart from `created_at` and `metadata.engine_version`, the
+FR-4 stamp that names the producing engine and is required to move
+with it. Methodology stays 2.1; no score moves. The automated form
+normalizes exactly that one stamp field and asserts everything
+else unchanged.
