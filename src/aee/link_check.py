@@ -94,12 +94,23 @@ Spec 009 and Spec 010 Phase 1 resolved their analogues:
   relevance is unprovable, never assumed — Spec 009 R3.2's
   conservative default, mirrored.
 
-- Approval coverage (R5) enters as caller-supplied requirement IDs
-  (``approval_covered``): Phase 3 defines the approval record and
-  what makes an approval count; this phase defines no approval
-  model of its own. A requirement with no resolved link is
-  uncovered unless its ID is in that set, in which case the report
-  lists it under ``covered_by_approval`` as fact.
+- Approval coverage (R5) is computed from presented approval
+  records (:mod:`aee.verification_approval`), never from
+  caller-asserted requirement IDs: an approval covers only when
+  :func:`aee.verification_approval.approval_coverage` judges it
+  covering — seal recomputing, not superseded by a presented
+  successor, approver distinct from the producer, producer not
+  agent-asserted. A requirement with no resolved link is uncovered
+  unless a covering approval names it, in which case the report
+  lists it under ``covered_by_approval`` as fact. An approval that
+  fails the rules is reported under ``approval_attempts`` with its
+  reasons and the requirement stays uncovered (R5.2). Coverage
+  resting on approvals carries the recorded-but-unauthenticated
+  provenance qualifier while OD-010-2 is unsettled (R5.3), stated
+  in ``approval_provenance``. Approval coverage never becomes a
+  link state (R6.1): it is reported beside the resolutions, and a
+  covered requirement's links resolve exactly as they would
+  without it.
 
 - An inventory carrying a seal that does not recompute is refused
   loudly (:class:`BundleValidationError`), the same refusal
@@ -117,6 +128,7 @@ from typing import Any
 
 from aee.model import BundleValidationError, suggest_field_name
 from aee.test_inventory import InventoryEntry, TestInventory
+from aee.verification_approval import ApprovalAttempt, VerificationApproval, approval_coverage
 
 
 # Strict-loading helpers, mirroring the Spec 002 FR-1 error shapes in
@@ -391,7 +403,11 @@ class LinkReport:
     identity and revision, the checkout's), every link's resolution,
     the integrity findings, and the two R4 sections — unlinked
     managed tests and uncovered accepted requirements — kept
-    distinct, with the coverage state R4.2 requires."""
+    distinct, with the coverage state R4.2 requires. Approval
+    coverage (R5) rides beside them as fact: the requirements a
+    covering approval names, the failed approval attempts with
+    their reasons, and the provenance qualifier the coverage
+    carries while OD-010-2 is unsettled."""
 
     inventory_id: str
     inventory_revision: str
@@ -406,6 +422,8 @@ class LinkReport:
     covered_by_approval: tuple[str, ...] = ()
     shared_tests: tuple[SharedTest, ...] = ()
     current_inventory_id: str | None = None
+    approval_attempts: tuple[ApprovalAttempt, ...] = ()
+    approval_provenance: str | None = None
 
     def resolutions_for(self, requirement_id: str) -> tuple[LinkResolution, ...]:
         """Every resolution for one requirement, in report order."""
@@ -425,6 +443,8 @@ class LinkReport:
             "unlinked_managed_tests": list(self.unlinked_managed_tests),
             "uncovered_requirements": list(self.uncovered_requirements),
             "covered_by_approval": list(self.covered_by_approval),
+            "approval_attempts": [attempt.to_dict() for attempt in self.approval_attempts],
+            "approval_provenance": self.approval_provenance,
             "shared_tests": [shared.to_dict() for shared in self.shared_tests],
         }
 
@@ -436,7 +456,7 @@ def check_links(
     current: TestInventory | None = None,
     checkout_revision: str | None = None,
     changed_paths: Iterable[str] | None = None,
-    approval_covered: Iterable[str] = (),
+    approvals: Iterable[VerificationApproval] = (),
 ) -> LinkReport:
     """Resolve ``scope``'s declared links against ``inventory`` and
     build the link report (R2, R3.1, R4, R6.2).
@@ -448,9 +468,10 @@ def check_links(
     freshness inputs, used only when no current inventory is
     supplied; ``changed_paths=None`` with a differing checkout
     revision means the diff could not be computed, and every link
-    is unknown. ``approval_covered``: requirement IDs covered by an
-    approved non-test verification (R5; the approval records
-    themselves are Phase 3 — this is the seam they feed).
+    is unknown. ``approvals``: approval records for approved
+    non-test verification (R5); coverage is computed from the
+    records by :func:`aee.verification_approval.approval_coverage`,
+    never taken from caller assertion.
 
     Raises :class:`BundleValidationError` when an inventory carries
     a seal that does not recompute.
@@ -499,7 +520,8 @@ def check_links(
         for resolution in resolutions
         if resolution.state is LinkState.RESOLVED
     }
-    approval_set = set(approval_covered)
+    coverage_result = approval_coverage(approvals)
+    approval_set = set(coverage_result.covered_requirement_ids)
     covered_by_approval = tuple(
         sorted(
             requirement_id
@@ -514,6 +536,13 @@ def check_links(
             if requirement_id not in resolved_requirements and requirement_id not in approval_set
         )
     )
+    # Failed approvals against requirements in this scope are noted
+    # in the report (R5.2); approvals naming requirements outside
+    # the declared scope are not this report's business.
+    report_attempts = tuple(
+        attempt for attempt in coverage_result.attempts if attempt.requirement_id in declarations
+    )
+    report_provenance = coverage_result.provenance if covered_by_approval else None
     unlinked = tuple(sorted(set(by_id) - declared_ids))
     shared = tuple(
         SharedTest(test_id=test_id, requirement_ids=requirement_ids)
@@ -556,6 +585,8 @@ def check_links(
         covered_by_approval=covered_by_approval,
         shared_tests=shared,
         current_inventory_id=current.inventory_id if current is not None else None,
+        approval_attempts=report_attempts,
+        approval_provenance=report_provenance,
     )
 
 
