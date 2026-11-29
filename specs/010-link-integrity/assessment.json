@@ -1,0 +1,1330 @@
+{
+  "schema_version": "1.0",
+  "methodology_version": "2.1",
+  "project": "project",
+  "phase": "after_specify",
+  "outcome": "gather_evidence",
+  "summary": "Assessed 7 claim(s); found 23 failure mode(s); 3 claim(s) below the 0.70 confidence threshold. Shared evidence: 2 supporting source(s) shared across 6 of 7 claim(s); the same evidence set supports multiple claims (FR-2.8, reporting only, no outcome effect in this phase). Stage cap: 7 claim(s) below stage 'explained'; the outcome cannot be 'pass' (Spec 004 R1.4). Stage caps applied: 7 claim(s) reported below their author-declared status or in qualified form (Spec 004 R1.3). Stage default: 7 claim(s) loaded without a stage defaulted to 'created' (lenient path, Spec 004 R1.1; recorded in metadata.stage_defaulted_claims). Not understood: 24 residual unknown(s) are recorded on this assessment (Spec 004 R5.2). Lane 1 (machine verification): outcome gather_evidence; 4 claim(s) at or above the 0.70 threshold, 3 below. Lane 2 (human acceptance): stages by effective stage: created 7. Lane-2 lag: 7 claim(s) below explained; 7 stage-capped.",
+  "created_at": "2026-11-29T17:05:26.200915Z",
+  "claims": [
+    {
+      "id": "TA-010-01",
+      "text": "The gap register's requirement/test links are declared strings, never resolved: a gap closes when a matrix test ID string appears in a passing-evidence file, and nothing checks that the ID names a test that exists.",
+      "kind": "observation",
+      "status": "supported",
+      "boundary": [
+        "src/aee/gaps.py matrix parsing, gap generation, and passing-test collection"
+      ],
+      "depends_on": [],
+      "conflicts_with": [],
+      "evidence": [
+        {
+          "ref": "src/aee/gaps.py _MATRIX_ROW_RE (line 112), GapEngine.generate (line 115), _collect_passing_tests (line 361)",
+          "kind": "observed",
+          "direction": "supports",
+          "source_quality": "artifact",
+          "description": "GapEngine.generate parses verification-matrix rows with _MATRIX_ROW_RE (gaps.py line 112): a test ID matching T-[A-Z]+-\\d+, a free-text requirement column, a layer, and a gate. _collect_passing_tests (line 361) walks an evidence directory for JSON files and collects the test_id strings whose status is pass, passed, or ok. A gap closes when its matrix test ID string is a member of that set. No step opens the project's test tree, checks that a named file exists, or confirms a test carries the ID.",
+          "source_id": "code-read-main-11bb6b4-2026-11-29",
+          "independent_of": [],
+          "observed_at": null,
+          "content_hash": null
+        }
+      ],
+      "assumptions": [],
+      "alternatives": [],
+      "falsification_tests": [
+        "Show a gap-register path that fails or flags a requirement whose matrix test ID does not resolve to a test present in the project's test tree."
+      ],
+      "uncertainty": "low",
+      "severity": "high",
+      "source_ref": "specs/010-link-integrity/spec.md",
+      "domain": "aee-framework",
+      "confidence": 0.6950000000000002,
+      "confidence_band": "medium",
+      "failures": [
+        {
+          "id": "AEE-TA-010-01-IRREDUCIBILITY-CHALLENGE",
+          "claim_id": "TA-010-01",
+          "challenge": "Irreducibility challenge",
+          "breakpoint": "Claim may contain multiple independently falsifiable propositions",
+          "severity": "medium",
+          "category": "coverage_gap",
+          "recovery_hint": "Split the claim into atomic propositions and link them explicitly.",
+          "resolved": false,
+          "disposition": null
+        },
+        {
+          "id": "AEE-TA-010-01-INDEPENDENCE-UNMODELED",
+          "claim_id": "TA-010-01",
+          "challenge": "Shared-evidence independence challenge",
+          "breakpoint": "Supporting evidence 'code-read-main-11bb6b4-2026-11-29' (ref(s): src/aee/execution_check.py CheckoutState (line 102); src/aee/cli.py _load_checkout (line 740), src/aee/execution_check.py judge_applicability (lines 181, 217), src/aee/gaps.py GapEngine.generate (line 115), GapRegister open/closed partitions, src/aee/gaps.py GapEngine.generate (line 154), _collect_passing_tests (line 361), src/aee/gaps.py GapEngine.generate open-entry construction (lines 154-205), src/aee/gaps.py GapEntry dataclass, GapEngine.close_gap (line 209), src/aee/gaps.py _MATRIX_ROW_RE (line 112), GapEngine.generate (line 115), _collect_passing_tests (line 361)) is shared with claim(s) TA-010-02, TA-010-03, TA-010-04, TA-010-05, TA-010-06 and no independence is declared for it; the same evidence may be counted as independent corroboration in each claim",
+          "severity": "medium",
+          "category": "independence_unmodeled",
+          "recovery_hint": "Declare independent_of between the evidence items, or record that the corroboration is shared.",
+          "resolved": false,
+          "disposition": null
+        },
+        {
+          "id": "AEE-TA-010-01-STAGE-CAP",
+          "claim_id": "TA-010-01",
+          "challenge": "Stage cap",
+          "breakpoint": "Stage cap (Spec 004 R1.3): claim at stage 'created' may not report status 'supported'; reported as 'draft' (policy verdict ceiling: unjudged); the cap lifts with a recorded checking event (an assessment run recorded as a stage event) (Spec 004 R1.3)",
+          "severity": "low",
+          "category": "stage_cap",
+          "recovery_hint": "Record the stage event that lifts the cap: a recorded checking event (an assessment run recorded as a stage event).",
+          "resolved": false,
+          "disposition": null
+        }
+      ],
+      "metadata": {},
+      "dispositions": [],
+      "stage": "created",
+      "stage_events": [],
+      "headline": false,
+      "role": null
+    },
+    {
+      "id": "TA-010-02",
+      "text": "The engine has no test discovery: nothing enumerates the tests a project contains, and the current-tree test-ID set Spec 009's checker consumes is supplied by the caller, never derived.",
+      "kind": "observation",
+      "status": "supported",
+      "boundary": [
+        "src/aee module set, searched for test enumeration; src/aee/cli.py checkout loading for aee execution check"
+      ],
+      "depends_on": [],
+      "conflicts_with": [],
+      "evidence": [
+        {
+          "ref": "repository grep over src/aee for 'discover', 2026-11-29",
+          "kind": "observed",
+          "direction": "supports",
+          "source_quality": "test",
+          "description": "Grep for 'discover' across src/aee returns two hits, neither about tests: cli.py line 1317 (identity-registry discovery for exposition evidence) and model.py line 621 (a claims file discovered beside its bundle). No module walks a test tree, parses test sources, or enumerates runnable tests.",
+          "source_id": "grep-src-aee-2026-11-29",
+          "independent_of": [],
+          "observed_at": null,
+          "content_hash": null
+        },
+        {
+          "ref": "src/aee/execution_check.py CheckoutState (line 102); src/aee/cli.py _load_checkout (line 740)",
+          "kind": "observed",
+          "direction": "supports",
+          "source_quality": "artifact",
+          "description": "The one current-tree test-ID set the engine consumes, CheckoutState.test_ids (execution_check.py line 102, field at line 122), is populated by cli.py _load_checkout (line 740) from a JSON document the caller authors. Nothing derives it from the tree it describes.",
+          "source_id": "code-read-main-11bb6b4-2026-11-29",
+          "independent_of": [],
+          "observed_at": null,
+          "content_hash": null
+        }
+      ],
+      "assumptions": [],
+      "alternatives": [],
+      "falsification_tests": [
+        "Show an engine code path that derives the current tree's test IDs by enumerating the tree rather than accepting them as caller-supplied input."
+      ],
+      "uncertainty": "low",
+      "severity": "high",
+      "source_ref": "specs/010-link-integrity/spec.md",
+      "domain": "aee-framework",
+      "confidence": 0.8500000000000001,
+      "confidence_band": "high",
+      "failures": [
+        {
+          "id": "AEE-TA-010-02-IRREDUCIBILITY-CHALLENGE",
+          "claim_id": "TA-010-02",
+          "challenge": "Irreducibility challenge",
+          "breakpoint": "Claim may contain multiple independently falsifiable propositions",
+          "severity": "medium",
+          "category": "coverage_gap",
+          "recovery_hint": "Split the claim into atomic propositions and link them explicitly.",
+          "resolved": false,
+          "disposition": null
+        },
+        {
+          "id": "AEE-TA-010-02-INDEPENDENCE-UNMODELED",
+          "claim_id": "TA-010-02",
+          "challenge": "Shared-evidence independence challenge",
+          "breakpoint": "Supporting evidence 'code-read-main-11bb6b4-2026-11-29' (ref(s): src/aee/execution_check.py CheckoutState (line 102); src/aee/cli.py _load_checkout (line 740), src/aee/execution_check.py judge_applicability (lines 181, 217), src/aee/gaps.py GapEngine.generate (line 115), GapRegister open/closed partitions, src/aee/gaps.py GapEngine.generate (line 154), _collect_passing_tests (line 361), src/aee/gaps.py GapEngine.generate open-entry construction (lines 154-205), src/aee/gaps.py GapEntry dataclass, GapEngine.close_gap (line 209), src/aee/gaps.py _MATRIX_ROW_RE (line 112), GapEngine.generate (line 115), _collect_passing_tests (line 361)) is shared with claim(s) TA-010-01, TA-010-03, TA-010-04, TA-010-05, TA-010-06 and no independence is declared for it; the same evidence may be counted as independent corroboration in each claim",
+          "severity": "medium",
+          "category": "independence_unmodeled",
+          "recovery_hint": "Declare independent_of between the evidence items, or record that the corroboration is shared.",
+          "resolved": false,
+          "disposition": null
+        },
+        {
+          "id": "AEE-TA-010-02-INDEPENDENCE-UNMODELED-2",
+          "claim_id": "TA-010-02",
+          "challenge": "Shared-evidence independence challenge",
+          "breakpoint": "Supporting evidence 'grep-src-aee-2026-11-29' (ref(s): repository grep over src/aee for 'approv', 2026-11-29, repository grep over src/aee for 'discover', 2026-11-29) is shared with claim(s) TA-010-05 and no independence is declared for it; the same evidence may be counted as independent corroboration in each claim",
+          "severity": "medium",
+          "category": "independence_unmodeled",
+          "recovery_hint": "Declare independent_of between the evidence items, or record that the corroboration is shared.",
+          "resolved": false,
+          "disposition": null
+        },
+        {
+          "id": "AEE-TA-010-02-STAGE-CAP",
+          "claim_id": "TA-010-02",
+          "challenge": "Stage cap",
+          "breakpoint": "Stage cap (Spec 004 R1.3): claim at stage 'created' may not report status 'supported'; reported as 'draft' (policy verdict ceiling: unjudged); the cap lifts with a recorded checking event (an assessment run recorded as a stage event) (Spec 004 R1.3)",
+          "severity": "low",
+          "category": "stage_cap",
+          "recovery_hint": "Record the stage event that lifts the cap: a recorded checking event (an assessment run recorded as a stage event).",
+          "resolved": false,
+          "disposition": null
+        }
+      ],
+      "metadata": {},
+      "dispositions": [],
+      "stage": "created",
+      "stage_events": [],
+      "headline": false,
+      "role": null
+    },
+    {
+      "id": "TA-010-03",
+      "text": "Duplicate and ambiguous test IDs are undetectable today: two matrix rows sharing one ID both close on a single passing string, and no check reports the collision.",
+      "kind": "observation",
+      "status": "supported",
+      "boundary": [
+        "src/aee/gaps.py row enumeration and passing-set construction"
+      ],
+      "depends_on": [],
+      "conflicts_with": [],
+      "evidence": [
+        {
+          "ref": "src/aee/gaps.py GapEngine.generate (line 154), _collect_passing_tests (line 361)",
+          "kind": "observed",
+          "direction": "supports",
+          "source_quality": "artifact",
+          "description": "GapEngine.generate enumerates the parsed matrix rows positionally (line 154: for idx, (test_id, reqs, _layer, gate) in enumerate(test_rows, start=1)) and assigns GAP-001, GAP-002, ... by position. Two rows carrying the same test ID produce two entries; _collect_passing_tests returns a set of strings, so a single passing string satisfies the membership test for both. No duplicate or ambiguity finding exists in the module.",
+          "source_id": "code-read-main-11bb6b4-2026-11-29",
+          "independent_of": [],
+          "observed_at": null,
+          "content_hash": null
+        }
+      ],
+      "assumptions": [
+        "gaps.py does refuse duplicate JSON keys inside evidence files (FR-5.4, via duplicate_key_hook); that refusal is about evidence-file syntax, not about duplicated test IDs, and does not bear on this claim."
+      ],
+      "alternatives": [],
+      "falsification_tests": [
+        "Show the gap register or any engine check reporting a duplicated or ambiguous test ID in a verification matrix."
+      ],
+      "uncertainty": "low",
+      "severity": "medium",
+      "source_ref": "specs/010-link-integrity/spec.md",
+      "domain": "aee-framework",
+      "confidence": 0.6950000000000002,
+      "confidence_band": "medium",
+      "failures": [
+        {
+          "id": "AEE-TA-010-03-IRREDUCIBILITY-CHALLENGE",
+          "claim_id": "TA-010-03",
+          "challenge": "Irreducibility challenge",
+          "breakpoint": "Claim may contain multiple independently falsifiable propositions",
+          "severity": "medium",
+          "category": "coverage_gap",
+          "recovery_hint": "Split the claim into atomic propositions and link them explicitly.",
+          "resolved": false,
+          "disposition": null
+        },
+        {
+          "id": "AEE-TA-010-03-INDEPENDENCE-UNMODELED",
+          "claim_id": "TA-010-03",
+          "challenge": "Shared-evidence independence challenge",
+          "breakpoint": "Supporting evidence 'code-read-main-11bb6b4-2026-11-29' (ref(s): src/aee/execution_check.py CheckoutState (line 102); src/aee/cli.py _load_checkout (line 740), src/aee/execution_check.py judge_applicability (lines 181, 217), src/aee/gaps.py GapEngine.generate (line 115), GapRegister open/closed partitions, src/aee/gaps.py GapEngine.generate (line 154), _collect_passing_tests (line 361), src/aee/gaps.py GapEngine.generate open-entry construction (lines 154-205), src/aee/gaps.py GapEntry dataclass, GapEngine.close_gap (line 209), src/aee/gaps.py _MATRIX_ROW_RE (line 112), GapEngine.generate (line 115), _collect_passing_tests (line 361)) is shared with claim(s) TA-010-01, TA-010-02, TA-010-04, TA-010-05, TA-010-06 and no independence is declared for it; the same evidence may be counted as independent corroboration in each claim",
+          "severity": "medium",
+          "category": "independence_unmodeled",
+          "recovery_hint": "Declare independent_of between the evidence items, or record that the corroboration is shared.",
+          "resolved": false,
+          "disposition": null
+        },
+        {
+          "id": "AEE-TA-010-03-STAGE-CAP",
+          "claim_id": "TA-010-03",
+          "challenge": "Stage cap",
+          "breakpoint": "Stage cap (Spec 004 R1.3): claim at stage 'created' may not report status 'supported'; reported as 'draft' (policy verdict ceiling: unjudged); the cap lifts with a recorded checking event (an assessment run recorded as a stage event) (Spec 004 R1.3)",
+          "severity": "low",
+          "category": "stage_cap",
+          "recovery_hint": "Record the stage event that lifts the cap: a recorded checking event (an assessment run recorded as a stage event).",
+          "resolved": false,
+          "disposition": null
+        }
+      ],
+      "metadata": {},
+      "dispositions": [],
+      "stage": "created",
+      "stage_events": [],
+      "headline": false,
+      "role": null
+    },
+    {
+      "id": "TA-010-04",
+      "text": "Renames and deletions are invisible as such: a vanished test ID reads as missing/stale in applicability and as a merely open gap in the register, with nothing distinguishing deleted from renamed from never-run.",
+      "kind": "observation",
+      "status": "supported",
+      "boundary": [
+        "src/aee/execution_check.py applicability judgment; src/aee/gaps.py open-gap handling"
+      ],
+      "depends_on": [],
+      "conflicts_with": [],
+      "evidence": [
+        {
+          "ref": "src/aee/execution_check.py judge_applicability (lines 181, 217)",
+          "kind": "observed",
+          "direction": "supports",
+          "source_quality": "artifact",
+          "description": "judge_applicability (execution_check.py line 181) computes missing_test_ids as record.test_ids minus checkout.test_ids (line 217) and reports the record stale with the missing IDs named. The judgment has exactly one category for a vanished ID; nothing compares locations or content to distinguish a deleted test from a renamed one.",
+          "source_id": "code-read-main-11bb6b4-2026-11-29",
+          "independent_of": [],
+          "observed_at": null,
+          "content_hash": null
+        },
+        {
+          "ref": "src/aee/gaps.py GapEngine.generate open-entry construction (lines 154-205)",
+          "kind": "observed",
+          "direction": "supports",
+          "source_quality": "artifact",
+          "description": "In gaps.py, a matrix test ID that never appears in the passing set leaves its gap open with the standing evidence text naming the ID and 'pass'. The register records no reason distinguishing 'the test exists but has not run', 'the test was renamed', and 'the test no longer exists'.",
+          "source_id": "code-read-main-11bb6b4-2026-11-29",
+          "independent_of": [],
+          "observed_at": null,
+          "content_hash": null
+        }
+      ],
+      "assumptions": [],
+      "alternatives": [],
+      "falsification_tests": [
+        "Show an engine judgment that reports a vanished test ID as a rename (with its successor) rather than as missing, stale, or merely open."
+      ],
+      "uncertainty": "low",
+      "severity": "medium",
+      "source_ref": "specs/010-link-integrity/spec.md",
+      "domain": "aee-framework",
+      "confidence": 0.7445,
+      "confidence_band": "medium",
+      "failures": [
+        {
+          "id": "AEE-TA-010-04-IRREDUCIBILITY-CHALLENGE",
+          "claim_id": "TA-010-04",
+          "challenge": "Irreducibility challenge",
+          "breakpoint": "Claim may contain multiple independently falsifiable propositions",
+          "severity": "medium",
+          "category": "coverage_gap",
+          "recovery_hint": "Split the claim into atomic propositions and link them explicitly.",
+          "resolved": false,
+          "disposition": null
+        },
+        {
+          "id": "AEE-TA-010-04-INDEPENDENCE-UNMODELED",
+          "claim_id": "TA-010-04",
+          "challenge": "Shared-evidence independence challenge",
+          "breakpoint": "Supporting evidence 'code-read-main-11bb6b4-2026-11-29' (ref(s): src/aee/execution_check.py CheckoutState (line 102); src/aee/cli.py _load_checkout (line 740), src/aee/execution_check.py judge_applicability (lines 181, 217), src/aee/gaps.py GapEngine.generate (line 115), GapRegister open/closed partitions, src/aee/gaps.py GapEngine.generate (line 154), _collect_passing_tests (line 361), src/aee/gaps.py GapEngine.generate open-entry construction (lines 154-205), src/aee/gaps.py GapEntry dataclass, GapEngine.close_gap (line 209), src/aee/gaps.py _MATRIX_ROW_RE (line 112), GapEngine.generate (line 115), _collect_passing_tests (line 361)) is shared with claim(s) TA-010-01, TA-010-02, TA-010-03, TA-010-05, TA-010-06 and no independence is declared for it; the same evidence may be counted as independent corroboration in each claim",
+          "severity": "medium",
+          "category": "independence_unmodeled",
+          "recovery_hint": "Declare independent_of between the evidence items, or record that the corroboration is shared.",
+          "resolved": false,
+          "disposition": null
+        },
+        {
+          "id": "AEE-TA-010-04-STAGE-CAP",
+          "claim_id": "TA-010-04",
+          "challenge": "Stage cap",
+          "breakpoint": "Stage cap (Spec 004 R1.3): claim at stage 'created' may not report status 'supported'; reported as 'draft' (policy verdict ceiling: unjudged); the cap lifts with a recorded checking event (an assessment run recorded as a stage event) (Spec 004 R1.3)",
+          "severity": "low",
+          "category": "stage_cap",
+          "recovery_hint": "Record the stage event that lifts the cap: a recorded checking event (an assessment run recorded as a stage event).",
+          "resolved": false,
+          "disposition": null
+        }
+      ],
+      "metadata": {},
+      "dispositions": [],
+      "stage": "created",
+      "stage_events": [],
+      "headline": false,
+      "role": null
+    },
+    {
+      "id": "TA-010-05",
+      "text": "There is no approved non-test verification in the engine: a gap closes by passing-string match or by a manual close that records no method, rationale, scope, approver, or evidence, and nothing distinguishes a human's approval from any other close.",
+      "kind": "observation",
+      "status": "supported",
+      "boundary": [
+        "src/aee/gaps.py GapEntry field set and close_gap; src/aee searched for approval vocabulary"
+      ],
+      "depends_on": [],
+      "conflicts_with": [],
+      "evidence": [
+        {
+          "ref": "src/aee/gaps.py GapEntry dataclass, GapEngine.close_gap (line 209)",
+          "kind": "observed",
+          "direction": "supports",
+          "source_quality": "artifact",
+          "description": "GapEntry carries id, test_id, requirement, gate, status, evidence, closed_at \u2014 no method, rationale, scope, approver, or evidence-reference field. close_gap (gaps.py line 209) sets status closed and a timestamp and preserves the entry's existing evidence string; nothing records who closed it or on what basis.",
+          "source_id": "code-read-main-11bb6b4-2026-11-29",
+          "independent_of": [],
+          "observed_at": null,
+          "content_hash": null
+        },
+        {
+          "ref": "repository grep over src/aee for 'approv', 2026-11-29",
+          "kind": "observed",
+          "direction": "supports",
+          "source_quality": "test",
+          "description": "Grep for 'approv' across src/aee returns zero hits: no approval, approver, or authorization concept exists anywhere in the engine's modules.",
+          "source_id": "grep-src-aee-2026-11-29",
+          "independent_of": [],
+          "observed_at": null,
+          "content_hash": null
+        }
+      ],
+      "assumptions": [],
+      "alternatives": [],
+      "falsification_tests": [
+        "Show an engine record in which a non-test verification carries an identified method, rationale, scope, and a named approver whose provenance can be inspected."
+      ],
+      "uncertainty": "low",
+      "severity": "high",
+      "source_ref": "specs/010-link-integrity/spec.md",
+      "domain": "aee-framework",
+      "confidence": 0.8500000000000001,
+      "confidence_band": "high",
+      "failures": [
+        {
+          "id": "AEE-TA-010-05-IRREDUCIBILITY-CHALLENGE",
+          "claim_id": "TA-010-05",
+          "challenge": "Irreducibility challenge",
+          "breakpoint": "Claim may contain multiple independently falsifiable propositions",
+          "severity": "medium",
+          "category": "coverage_gap",
+          "recovery_hint": "Split the claim into atomic propositions and link them explicitly.",
+          "resolved": false,
+          "disposition": null
+        },
+        {
+          "id": "AEE-TA-010-05-INDEPENDENCE-UNMODELED",
+          "claim_id": "TA-010-05",
+          "challenge": "Shared-evidence independence challenge",
+          "breakpoint": "Supporting evidence 'code-read-main-11bb6b4-2026-11-29' (ref(s): src/aee/execution_check.py CheckoutState (line 102); src/aee/cli.py _load_checkout (line 740), src/aee/execution_check.py judge_applicability (lines 181, 217), src/aee/gaps.py GapEngine.generate (line 115), GapRegister open/closed partitions, src/aee/gaps.py GapEngine.generate (line 154), _collect_passing_tests (line 361), src/aee/gaps.py GapEngine.generate open-entry construction (lines 154-205), src/aee/gaps.py GapEntry dataclass, GapEngine.close_gap (line 209), src/aee/gaps.py _MATRIX_ROW_RE (line 112), GapEngine.generate (line 115), _collect_passing_tests (line 361)) is shared with claim(s) TA-010-01, TA-010-02, TA-010-03, TA-010-04, TA-010-06 and no independence is declared for it; the same evidence may be counted as independent corroboration in each claim",
+          "severity": "medium",
+          "category": "independence_unmodeled",
+          "recovery_hint": "Declare independent_of between the evidence items, or record that the corroboration is shared.",
+          "resolved": false,
+          "disposition": null
+        },
+        {
+          "id": "AEE-TA-010-05-INDEPENDENCE-UNMODELED-2",
+          "claim_id": "TA-010-05",
+          "challenge": "Shared-evidence independence challenge",
+          "breakpoint": "Supporting evidence 'grep-src-aee-2026-11-29' (ref(s): repository grep over src/aee for 'approv', 2026-11-29, repository grep over src/aee for 'discover', 2026-11-29) is shared with claim(s) TA-010-02 and no independence is declared for it; the same evidence may be counted as independent corroboration in each claim",
+          "severity": "medium",
+          "category": "independence_unmodeled",
+          "recovery_hint": "Declare independent_of between the evidence items, or record that the corroboration is shared.",
+          "resolved": false,
+          "disposition": null
+        },
+        {
+          "id": "AEE-TA-010-05-STAGE-CAP",
+          "claim_id": "TA-010-05",
+          "challenge": "Stage cap",
+          "breakpoint": "Stage cap (Spec 004 R1.3): claim at stage 'created' may not report status 'supported'; reported as 'draft' (policy verdict ceiling: unjudged); the cap lifts with a recorded checking event (an assessment run recorded as a stage event) (Spec 004 R1.3)",
+          "severity": "low",
+          "category": "stage_cap",
+          "recovery_hint": "Record the stage event that lifts the cap: a recorded checking event (an assessment run recorded as a stage event).",
+          "resolved": false,
+          "disposition": null
+        }
+      ],
+      "metadata": {},
+      "dispositions": [],
+      "stage": "created",
+      "stage_events": [],
+      "headline": false,
+      "role": null
+    },
+    {
+      "id": "TA-010-06",
+      "text": "Orphan tests cannot be reported: the register is built only from matrix-declared rows, and with no inventory of the tests a project has, 'tests no accepted requirement links to' is uncomputable.",
+      "kind": "observation",
+      "status": "supported",
+      "boundary": [
+        "src/aee/gaps.py register construction (entries built from matrix rows only)"
+      ],
+      "depends_on": [
+        "TA-010-02"
+      ],
+      "conflicts_with": [],
+      "evidence": [
+        {
+          "ref": "src/aee/gaps.py GapEngine.generate (line 115), GapRegister open/closed partitions",
+          "kind": "observed",
+          "direction": "supports",
+          "source_quality": "artifact",
+          "description": "GapRegister entries are built exclusively by iterating the parsed matrix rows in GapEngine.generate; the register's open and closed sections are partitions of those entries. A test that exists in the project but appears in no matrix row has no representation anywhere in the register, so the set of unlinked tests is never computed.",
+          "source_id": "code-read-main-11bb6b4-2026-11-29",
+          "independent_of": [],
+          "observed_at": null,
+          "content_hash": null
+        }
+      ],
+      "assumptions": [],
+      "alternatives": [],
+      "falsification_tests": [
+        "Show an engine report listing tests that exist in a project but are linked from no requirement."
+      ],
+      "uncertainty": "low",
+      "severity": "medium",
+      "source_ref": "specs/010-link-integrity/spec.md",
+      "domain": "aee-framework",
+      "confidence": 0.7450000000000001,
+      "confidence_band": "medium",
+      "failures": [
+        {
+          "id": "AEE-TA-010-06-IRREDUCIBILITY-CHALLENGE",
+          "claim_id": "TA-010-06",
+          "challenge": "Irreducibility challenge",
+          "breakpoint": "Claim may contain multiple independently falsifiable propositions",
+          "severity": "medium",
+          "category": "coverage_gap",
+          "recovery_hint": "Split the claim into atomic propositions and link them explicitly.",
+          "resolved": false,
+          "disposition": null
+        },
+        {
+          "id": "AEE-TA-010-06-INDEPENDENCE-UNMODELED",
+          "claim_id": "TA-010-06",
+          "challenge": "Shared-evidence independence challenge",
+          "breakpoint": "Supporting evidence 'code-read-main-11bb6b4-2026-11-29' (ref(s): src/aee/execution_check.py CheckoutState (line 102); src/aee/cli.py _load_checkout (line 740), src/aee/execution_check.py judge_applicability (lines 181, 217), src/aee/gaps.py GapEngine.generate (line 115), GapRegister open/closed partitions, src/aee/gaps.py GapEngine.generate (line 154), _collect_passing_tests (line 361), src/aee/gaps.py GapEngine.generate open-entry construction (lines 154-205), src/aee/gaps.py GapEntry dataclass, GapEngine.close_gap (line 209), src/aee/gaps.py _MATRIX_ROW_RE (line 112), GapEngine.generate (line 115), _collect_passing_tests (line 361)) is shared with claim(s) TA-010-01, TA-010-02, TA-010-03, TA-010-04, TA-010-05 and no independence is declared for it; the same evidence may be counted as independent corroboration in each claim",
+          "severity": "medium",
+          "category": "independence_unmodeled",
+          "recovery_hint": "Declare independent_of between the evidence items, or record that the corroboration is shared.",
+          "resolved": false,
+          "disposition": null
+        },
+        {
+          "id": "AEE-TA-010-06-STAGE-CAP",
+          "claim_id": "TA-010-06",
+          "challenge": "Stage cap",
+          "breakpoint": "Stage cap (Spec 004 R1.3): claim at stage 'created' may not report status 'supported'; reported as 'draft' (policy verdict ceiling: unjudged); the cap lifts with a recorded checking event (an assessment run recorded as a stage event) (Spec 004 R1.3)",
+          "severity": "low",
+          "category": "stage_cap",
+          "recovery_hint": "Record the stage event that lifts the cap: a recorded checking event (an assessment run recorded as a stage event).",
+          "resolved": false,
+          "disposition": null
+        }
+      ],
+      "metadata": {},
+      "dispositions": [],
+      "stage": "created",
+      "stage_events": [],
+      "headline": false,
+      "role": null
+    },
+    {
+      "id": "TA-010-07",
+      "text": "The motivating failure is on record: in the 2026-10 benchmark, the structured arms' declared structure pointed at modules that did not exist (22 missing modules), and nothing checked the declared links against the tree before the runs failed.",
+      "kind": "observation",
+      "status": "supported",
+      "boundary": [
+        "spec-kit-aee-benchmark study-01 retained record, as cited in engine issues #57 and #59"
+      ],
+      "depends_on": [],
+      "conflicts_with": [],
+      "evidence": [
+        {
+          "ref": "engine issues #57 and #59, citing the spec-kit-aee-benchmark investigation and post-run audit",
+          "kind": "asserted",
+          "direction": "supports",
+          "source_quality": "secondary",
+          "description": "The benchmark record cited in issues #57 and #59: both structured arms accepted zero, with all 24 structured checkpoints ungraded because collection failed \u2014 22 missing modules and two import-time NameErrors. The declared structure pointed at modules that did not exist on disk, and no check compared the declarations against the tree before the runs. Issue #59's problem statement draws the general form: a textual ID or a task link alone does not establish that a runnable test exists.",
+          "source_id": "issue-57-59-benchmark-record",
+          "independent_of": [],
+          "observed_at": null,
+          "content_hash": null
+        }
+      ],
+      "assumptions": [
+        "Asserted from the issue record, which cites the benchmark repo's investigation and audit; not re-derived from the raw run artifacts in this session."
+      ],
+      "alternatives": [],
+      "falsification_tests": [
+        "Show, from the retained study-01 record, that the structured arms' declared modules were in fact all present and the collection failures had another cause."
+      ],
+      "uncertainty": "medium",
+      "severity": "high",
+      "source_ref": "specs/010-link-integrity/spec.md",
+      "domain": "aee-framework",
+      "confidence": 0.339375,
+      "confidence_band": "low",
+      "failures": [
+        {
+          "id": "AEE-TA-010-07-IRREDUCIBILITY-CHALLENGE",
+          "claim_id": "TA-010-07",
+          "challenge": "Irreducibility challenge",
+          "breakpoint": "Claim may contain multiple independently falsifiable propositions",
+          "severity": "medium",
+          "category": "coverage_gap",
+          "recovery_hint": "Split the claim into atomic propositions and link them explicitly.",
+          "resolved": false,
+          "disposition": null
+        },
+        {
+          "id": "AEE-TA-010-07-EVIDENCE-GROUNDING-CHALL",
+          "claim_id": "TA-010-07",
+          "challenge": "Evidence-grounding challenge",
+          "breakpoint": "Claim is labeled supported without observed supporting evidence",
+          "severity": "high",
+          "category": "unsupported_claim",
+          "recovery_hint": "Attach independently inspectable evidence or downgrade the status.",
+          "resolved": false,
+          "disposition": null
+        },
+        {
+          "id": "AEE-TA-010-07-STAGE-CAP",
+          "claim_id": "TA-010-07",
+          "challenge": "Stage cap",
+          "breakpoint": "Stage cap (Spec 004 R1.3): claim at stage 'created' may not report status 'supported'; reported as 'draft' (policy verdict ceiling: unjudged); the cap lifts with a recorded checking event (an assessment run recorded as a stage event) (Spec 004 R1.3)",
+          "severity": "low",
+          "category": "stage_cap",
+          "recovery_hint": "Record the stage event that lifts the cap: a recorded checking event (an assessment run recorded as a stage event).",
+          "resolved": false,
+          "disposition": null
+        }
+      ],
+      "metadata": {},
+      "dispositions": [],
+      "stage": "created",
+      "stage_events": [],
+      "headline": false,
+      "role": null
+    }
+  ],
+  "scores": {
+    "TA-010-01": {
+      "claim_id": "TA-010-01",
+      "direct_score": 0.6950000000000002,
+      "propagated_score": 0.6950000000000002,
+      "band": "medium",
+      "components": {
+        "evidence": 0.9,
+        "independence": 0.5,
+        "falsifiability": 1.0,
+        "boundary": 0.5,
+        "contradiction_penalty": 0
+      },
+      "declared_state": {
+        "status": "supported",
+        "uncertainty": "low",
+        "severity": "high",
+        "conflicts_with": []
+      },
+      "propagation": {
+        "status": "propagated",
+        "cycle_component": []
+      },
+      "notes": [
+        "Fewer than two independent supporting sources",
+        "Independence basis: inferred-from-references (distinct references counted as independent; may overstate independence when references share an origin)",
+        "Boundary entry 'src/aee/gaps.py matrix parsing, gap generation, and passing-test collection' earns partial credit (FR-8.7): failed criteria: names no scope or limit (no scope term or numeric bound)",
+        "Freshness penalty 0.100 on the supporting set: 0 fresh, 0 recent, 0 stale, 1 unknown of 1 item(s); unknown freshness counts as stale (FR-8.6)",
+        "Stage cap (Spec 004 R1.3): claim at stage 'created' may not report status 'supported'; reported as 'draft' (policy verdict ceiling: unjudged)"
+      ]
+    },
+    "TA-010-02": {
+      "claim_id": "TA-010-02",
+      "direct_score": 0.8500000000000001,
+      "propagated_score": 0.8500000000000001,
+      "band": "high",
+      "components": {
+        "evidence": 1.0,
+        "independence": 1.0,
+        "falsifiability": 1.0,
+        "boundary": 0.5,
+        "contradiction_penalty": 0
+      },
+      "declared_state": {
+        "status": "supported",
+        "uncertainty": "low",
+        "severity": "high",
+        "conflicts_with": []
+      },
+      "propagation": {
+        "status": "propagated",
+        "cycle_component": []
+      },
+      "notes": [
+        "Independence basis: inferred-from-references (distinct references counted as independent; may overstate independence when references share an origin)",
+        "Boundary entry 'src/aee module set, searched for test enumeration; src/aee/cli.py checkout loading for aee execution check' earns partial credit (FR-8.7): failed criteria: names no scope or limit (no scope term or numeric bound)",
+        "Freshness penalty 0.100 on the supporting set: 0 fresh, 0 recent, 0 stale, 2 unknown of 2 item(s); unknown freshness counts as stale (FR-8.6)",
+        "Stage cap (Spec 004 R1.3): claim at stage 'created' may not report status 'supported'; reported as 'draft' (policy verdict ceiling: unjudged)"
+      ]
+    },
+    "TA-010-03": {
+      "claim_id": "TA-010-03",
+      "direct_score": 0.6950000000000002,
+      "propagated_score": 0.6950000000000002,
+      "band": "medium",
+      "components": {
+        "evidence": 0.9,
+        "independence": 0.5,
+        "falsifiability": 1.0,
+        "boundary": 0.5,
+        "contradiction_penalty": 0
+      },
+      "declared_state": {
+        "status": "supported",
+        "uncertainty": "low",
+        "severity": "medium",
+        "conflicts_with": []
+      },
+      "propagation": {
+        "status": "propagated",
+        "cycle_component": []
+      },
+      "notes": [
+        "Fewer than two independent supporting sources",
+        "Independence basis: inferred-from-references (distinct references counted as independent; may overstate independence when references share an origin)",
+        "Boundary entry 'src/aee/gaps.py row enumeration and passing-set construction' earns partial credit (FR-8.7): failed criteria: names no scope or limit (no scope term or numeric bound)",
+        "Freshness penalty 0.100 on the supporting set: 0 fresh, 0 recent, 0 stale, 1 unknown of 1 item(s); unknown freshness counts as stale (FR-8.6)",
+        "Stage cap (Spec 004 R1.3): claim at stage 'created' may not report status 'supported'; reported as 'draft' (policy verdict ceiling: unjudged)"
+      ]
+    },
+    "TA-010-04": {
+      "claim_id": "TA-010-04",
+      "direct_score": 0.7445,
+      "propagated_score": 0.7445,
+      "band": "medium",
+      "components": {
+        "evidence": 0.99,
+        "independence": 0.5,
+        "falsifiability": 1.0,
+        "boundary": 0.5,
+        "contradiction_penalty": 0
+      },
+      "declared_state": {
+        "status": "supported",
+        "uncertainty": "low",
+        "severity": "medium",
+        "conflicts_with": []
+      },
+      "propagation": {
+        "status": "propagated",
+        "cycle_component": []
+      },
+      "notes": [
+        "Fewer than two independent supporting sources",
+        "Independence basis: inferred-from-references (distinct references counted as independent; may overstate independence when references share an origin)",
+        "Boundary entry 'src/aee/execution_check.py applicability judgment; src/aee/gaps.py open-gap handling' earns partial credit (FR-8.7): failed criteria: names no scope or limit (no scope term or numeric bound)",
+        "Freshness penalty 0.100 on the supporting set: 0 fresh, 0 recent, 0 stale, 2 unknown of 2 item(s); unknown freshness counts as stale (FR-8.6)",
+        "Stage cap (Spec 004 R1.3): claim at stage 'created' may not report status 'supported'; reported as 'draft' (policy verdict ceiling: unjudged)"
+      ]
+    },
+    "TA-010-05": {
+      "claim_id": "TA-010-05",
+      "direct_score": 0.8500000000000001,
+      "propagated_score": 0.8500000000000001,
+      "band": "high",
+      "components": {
+        "evidence": 1.0,
+        "independence": 1.0,
+        "falsifiability": 1.0,
+        "boundary": 0.5,
+        "contradiction_penalty": 0
+      },
+      "declared_state": {
+        "status": "supported",
+        "uncertainty": "low",
+        "severity": "high",
+        "conflicts_with": []
+      },
+      "propagation": {
+        "status": "propagated",
+        "cycle_component": []
+      },
+      "notes": [
+        "Independence basis: inferred-from-references (distinct references counted as independent; may overstate independence when references share an origin)",
+        "Boundary entry 'src/aee/gaps.py GapEntry field set and close_gap; src/aee searched for approval vocabulary' earns partial credit (FR-8.7): failed criteria: names no scope or limit (no scope term or numeric bound)",
+        "Freshness penalty 0.100 on the supporting set: 0 fresh, 0 recent, 0 stale, 2 unknown of 2 item(s); unknown freshness counts as stale (FR-8.6)",
+        "Stage cap (Spec 004 R1.3): claim at stage 'created' may not report status 'supported'; reported as 'draft' (policy verdict ceiling: unjudged)"
+      ]
+    },
+    "TA-010-06": {
+      "claim_id": "TA-010-06",
+      "direct_score": 0.7450000000000001,
+      "propagated_score": 0.7450000000000001,
+      "band": "medium",
+      "components": {
+        "evidence": 0.9,
+        "independence": 0.5,
+        "falsifiability": 1.0,
+        "boundary": 1.0,
+        "contradiction_penalty": 0
+      },
+      "declared_state": {
+        "status": "supported",
+        "uncertainty": "low",
+        "severity": "medium",
+        "conflicts_with": []
+      },
+      "propagation": {
+        "status": "propagated",
+        "cycle_component": []
+      },
+      "notes": [
+        "Fewer than two independent supporting sources",
+        "Independence basis: inferred-from-references (distinct references counted as independent; may overstate independence when references share an origin)",
+        "Freshness penalty 0.100 on the supporting set: 0 fresh, 0 recent, 0 stale, 1 unknown of 1 item(s); unknown freshness counts as stale (FR-8.6)",
+        "Stage cap (Spec 004 R1.3): claim at stage 'created' may not report status 'supported'; reported as 'draft' (policy verdict ceiling: unjudged)"
+      ]
+    },
+    "TA-010-07": {
+      "claim_id": "TA-010-07",
+      "direct_score": 0.339375,
+      "propagated_score": 0.339375,
+      "band": "low",
+      "components": {
+        "evidence": 0.16249999999999998,
+        "independence": 0.5,
+        "falsifiability": 1.0,
+        "boundary": 1.0,
+        "contradiction_penalty": 0
+      },
+      "declared_state": {
+        "status": "supported",
+        "uncertainty": "medium",
+        "severity": "high",
+        "conflicts_with": []
+      },
+      "propagation": {
+        "status": "propagated",
+        "cycle_component": []
+      },
+      "notes": [
+        "No observed supporting evidence",
+        "Fewer than two independent supporting sources",
+        "Independence basis: inferred-from-references (distinct references counted as independent; may overstate independence when references share an origin)",
+        "Freshness penalty 0.100 on the supporting set: 0 fresh, 0 recent, 0 stale, 1 unknown of 1 item(s); unknown freshness counts as stale (FR-8.6)",
+        "Stage cap (Spec 004 R1.3): claim at stage 'created' may not report status 'supported'; reported as 'draft' (policy verdict ceiling: unjudged)"
+      ]
+    }
+  },
+  "verdicts": {},
+  "recoveries": [
+    {
+      "failure_id": "AEE-TA-010-07-EVIDENCE-GROUNDING-CHALL",
+      "claim_id": "TA-010-07",
+      "strategy": "gather_evidence",
+      "action": "Attach independently inspectable evidence or downgrade the status.",
+      "priority": 2,
+      "verification": "At least one inspectable non-self-attested evidence item is attached."
+    },
+    {
+      "failure_id": "AEE-TA-010-01-INDEPENDENCE-UNMODELED",
+      "claim_id": "TA-010-01",
+      "strategy": "clarify",
+      "action": "Declare independent_of between the evidence items, or record that the corroboration is shared.",
+      "priority": 3,
+      "verification": "Independence between the shared evidence items is declared, or the shared corroboration is recorded as shared."
+    },
+    {
+      "failure_id": "AEE-TA-010-01-IRREDUCIBILITY-CHALLENGE",
+      "claim_id": "TA-010-01",
+      "strategy": "decompose",
+      "action": "Split the claim into atomic propositions and link them explicitly.",
+      "priority": 3,
+      "verification": "Every resulting claim contains one independently falsifiable proposition."
+    },
+    {
+      "failure_id": "AEE-TA-010-02-INDEPENDENCE-UNMODELED",
+      "claim_id": "TA-010-02",
+      "strategy": "clarify",
+      "action": "Declare independent_of between the evidence items, or record that the corroboration is shared.",
+      "priority": 3,
+      "verification": "Independence between the shared evidence items is declared, or the shared corroboration is recorded as shared."
+    },
+    {
+      "failure_id": "AEE-TA-010-02-INDEPENDENCE-UNMODELED-2",
+      "claim_id": "TA-010-02",
+      "strategy": "clarify",
+      "action": "Declare independent_of between the evidence items, or record that the corroboration is shared.",
+      "priority": 3,
+      "verification": "Independence between the shared evidence items is declared, or the shared corroboration is recorded as shared."
+    },
+    {
+      "failure_id": "AEE-TA-010-02-IRREDUCIBILITY-CHALLENGE",
+      "claim_id": "TA-010-02",
+      "strategy": "decompose",
+      "action": "Split the claim into atomic propositions and link them explicitly.",
+      "priority": 3,
+      "verification": "Every resulting claim contains one independently falsifiable proposition."
+    },
+    {
+      "failure_id": "AEE-TA-010-03-INDEPENDENCE-UNMODELED",
+      "claim_id": "TA-010-03",
+      "strategy": "clarify",
+      "action": "Declare independent_of between the evidence items, or record that the corroboration is shared.",
+      "priority": 3,
+      "verification": "Independence between the shared evidence items is declared, or the shared corroboration is recorded as shared."
+    },
+    {
+      "failure_id": "AEE-TA-010-03-IRREDUCIBILITY-CHALLENGE",
+      "claim_id": "TA-010-03",
+      "strategy": "decompose",
+      "action": "Split the claim into atomic propositions and link them explicitly.",
+      "priority": 3,
+      "verification": "Every resulting claim contains one independently falsifiable proposition."
+    },
+    {
+      "failure_id": "AEE-TA-010-04-INDEPENDENCE-UNMODELED",
+      "claim_id": "TA-010-04",
+      "strategy": "clarify",
+      "action": "Declare independent_of between the evidence items, or record that the corroboration is shared.",
+      "priority": 3,
+      "verification": "Independence between the shared evidence items is declared, or the shared corroboration is recorded as shared."
+    },
+    {
+      "failure_id": "AEE-TA-010-04-IRREDUCIBILITY-CHALLENGE",
+      "claim_id": "TA-010-04",
+      "strategy": "decompose",
+      "action": "Split the claim into atomic propositions and link them explicitly.",
+      "priority": 3,
+      "verification": "Every resulting claim contains one independently falsifiable proposition."
+    },
+    {
+      "failure_id": "AEE-TA-010-05-INDEPENDENCE-UNMODELED",
+      "claim_id": "TA-010-05",
+      "strategy": "clarify",
+      "action": "Declare independent_of between the evidence items, or record that the corroboration is shared.",
+      "priority": 3,
+      "verification": "Independence between the shared evidence items is declared, or the shared corroboration is recorded as shared."
+    },
+    {
+      "failure_id": "AEE-TA-010-05-INDEPENDENCE-UNMODELED-2",
+      "claim_id": "TA-010-05",
+      "strategy": "clarify",
+      "action": "Declare independent_of between the evidence items, or record that the corroboration is shared.",
+      "priority": 3,
+      "verification": "Independence between the shared evidence items is declared, or the shared corroboration is recorded as shared."
+    },
+    {
+      "failure_id": "AEE-TA-010-05-IRREDUCIBILITY-CHALLENGE",
+      "claim_id": "TA-010-05",
+      "strategy": "decompose",
+      "action": "Split the claim into atomic propositions and link them explicitly.",
+      "priority": 3,
+      "verification": "Every resulting claim contains one independently falsifiable proposition."
+    },
+    {
+      "failure_id": "AEE-TA-010-06-INDEPENDENCE-UNMODELED",
+      "claim_id": "TA-010-06",
+      "strategy": "clarify",
+      "action": "Declare independent_of between the evidence items, or record that the corroboration is shared.",
+      "priority": 3,
+      "verification": "Independence between the shared evidence items is declared, or the shared corroboration is recorded as shared."
+    },
+    {
+      "failure_id": "AEE-TA-010-06-IRREDUCIBILITY-CHALLENGE",
+      "claim_id": "TA-010-06",
+      "strategy": "decompose",
+      "action": "Split the claim into atomic propositions and link them explicitly.",
+      "priority": 3,
+      "verification": "Every resulting claim contains one independently falsifiable proposition."
+    },
+    {
+      "failure_id": "AEE-TA-010-07-IRREDUCIBILITY-CHALLENGE",
+      "claim_id": "TA-010-07",
+      "strategy": "decompose",
+      "action": "Split the claim into atomic propositions and link them explicitly.",
+      "priority": 3,
+      "verification": "Every resulting claim contains one independently falsifiable proposition."
+    },
+    {
+      "failure_id": "AEE-TA-010-01-STAGE-CAP",
+      "claim_id": "TA-010-01",
+      "strategy": "define_falsifier",
+      "action": "Record the stage event that lifts the cap: a recorded checking event (an assessment run recorded as a stage event).",
+      "priority": 4,
+      "verification": "A concrete observation that would refute the claim is documented."
+    },
+    {
+      "failure_id": "AEE-TA-010-02-STAGE-CAP",
+      "claim_id": "TA-010-02",
+      "strategy": "define_falsifier",
+      "action": "Record the stage event that lifts the cap: a recorded checking event (an assessment run recorded as a stage event).",
+      "priority": 4,
+      "verification": "A concrete observation that would refute the claim is documented."
+    },
+    {
+      "failure_id": "AEE-TA-010-03-STAGE-CAP",
+      "claim_id": "TA-010-03",
+      "strategy": "define_falsifier",
+      "action": "Record the stage event that lifts the cap: a recorded checking event (an assessment run recorded as a stage event).",
+      "priority": 4,
+      "verification": "A concrete observation that would refute the claim is documented."
+    },
+    {
+      "failure_id": "AEE-TA-010-04-STAGE-CAP",
+      "claim_id": "TA-010-04",
+      "strategy": "define_falsifier",
+      "action": "Record the stage event that lifts the cap: a recorded checking event (an assessment run recorded as a stage event).",
+      "priority": 4,
+      "verification": "A concrete observation that would refute the claim is documented."
+    },
+    {
+      "failure_id": "AEE-TA-010-05-STAGE-CAP",
+      "claim_id": "TA-010-05",
+      "strategy": "define_falsifier",
+      "action": "Record the stage event that lifts the cap: a recorded checking event (an assessment run recorded as a stage event).",
+      "priority": 4,
+      "verification": "A concrete observation that would refute the claim is documented."
+    },
+    {
+      "failure_id": "AEE-TA-010-06-STAGE-CAP",
+      "claim_id": "TA-010-06",
+      "strategy": "define_falsifier",
+      "action": "Record the stage event that lifts the cap: a recorded checking event (an assessment run recorded as a stage event).",
+      "priority": 4,
+      "verification": "A concrete observation that would refute the claim is documented."
+    },
+    {
+      "failure_id": "AEE-TA-010-07-STAGE-CAP",
+      "claim_id": "TA-010-07",
+      "strategy": "define_falsifier",
+      "action": "Record the stage event that lifts the cap: a recorded checking event (an assessment run recorded as a stage event).",
+      "priority": 4,
+      "verification": "A concrete observation that would refute the claim is documented."
+    }
+  ],
+  "metadata": {
+    "threshold": 0.7,
+    "input": "specs/010-link-integrity/claims.json",
+    "ledger": {
+      "mode": "disabled",
+      "path": null
+    },
+    "loading_mode": "lenient",
+    "stage_defaulted_claims": [
+      "TA-010-01",
+      "TA-010-02",
+      "TA-010-03",
+      "TA-010-04",
+      "TA-010-05",
+      "TA-010-06",
+      "TA-010-07"
+    ],
+    "engine_version": "1.6.0"
+  },
+  "reported_statuses": {
+    "TA-010-01": "draft",
+    "TA-010-02": "draft",
+    "TA-010-03": "draft",
+    "TA-010-04": "draft",
+    "TA-010-05": "draft",
+    "TA-010-06": "draft",
+    "TA-010-07": "draft"
+  },
+  "stage_caps": [
+    {
+      "claim_id": "TA-010-01",
+      "stage": "created",
+      "author_status": "supported",
+      "reported_status": "draft",
+      "verdict_ceiling": "unjudged",
+      "qualified_supported": false,
+      "note": "Stage cap (Spec 004 R1.3): claim at stage 'created' may not report status 'supported'; reported as 'draft' (policy verdict ceiling: unjudged)",
+      "lifting_event": "a recorded checking event (an assessment run recorded as a stage event)"
+    },
+    {
+      "claim_id": "TA-010-02",
+      "stage": "created",
+      "author_status": "supported",
+      "reported_status": "draft",
+      "verdict_ceiling": "unjudged",
+      "qualified_supported": false,
+      "note": "Stage cap (Spec 004 R1.3): claim at stage 'created' may not report status 'supported'; reported as 'draft' (policy verdict ceiling: unjudged)",
+      "lifting_event": "a recorded checking event (an assessment run recorded as a stage event)"
+    },
+    {
+      "claim_id": "TA-010-03",
+      "stage": "created",
+      "author_status": "supported",
+      "reported_status": "draft",
+      "verdict_ceiling": "unjudged",
+      "qualified_supported": false,
+      "note": "Stage cap (Spec 004 R1.3): claim at stage 'created' may not report status 'supported'; reported as 'draft' (policy verdict ceiling: unjudged)",
+      "lifting_event": "a recorded checking event (an assessment run recorded as a stage event)"
+    },
+    {
+      "claim_id": "TA-010-04",
+      "stage": "created",
+      "author_status": "supported",
+      "reported_status": "draft",
+      "verdict_ceiling": "unjudged",
+      "qualified_supported": false,
+      "note": "Stage cap (Spec 004 R1.3): claim at stage 'created' may not report status 'supported'; reported as 'draft' (policy verdict ceiling: unjudged)",
+      "lifting_event": "a recorded checking event (an assessment run recorded as a stage event)"
+    },
+    {
+      "claim_id": "TA-010-05",
+      "stage": "created",
+      "author_status": "supported",
+      "reported_status": "draft",
+      "verdict_ceiling": "unjudged",
+      "qualified_supported": false,
+      "note": "Stage cap (Spec 004 R1.3): claim at stage 'created' may not report status 'supported'; reported as 'draft' (policy verdict ceiling: unjudged)",
+      "lifting_event": "a recorded checking event (an assessment run recorded as a stage event)"
+    },
+    {
+      "claim_id": "TA-010-06",
+      "stage": "created",
+      "author_status": "supported",
+      "reported_status": "draft",
+      "verdict_ceiling": "unjudged",
+      "qualified_supported": false,
+      "note": "Stage cap (Spec 004 R1.3): claim at stage 'created' may not report status 'supported'; reported as 'draft' (policy verdict ceiling: unjudged)",
+      "lifting_event": "a recorded checking event (an assessment run recorded as a stage event)"
+    },
+    {
+      "claim_id": "TA-010-07",
+      "stage": "created",
+      "author_status": "supported",
+      "reported_status": "draft",
+      "verdict_ceiling": "unjudged",
+      "qualified_supported": false,
+      "note": "Stage cap (Spec 004 R1.3): claim at stage 'created' may not report status 'supported'; reported as 'draft' (policy verdict ceiling: unjudged)",
+      "lifting_event": "a recorded checking event (an assessment run recorded as a stage event)"
+    }
+  ],
+  "not_understood": [
+    "TA-010-01: Stage cap (Spec 004 R1.3): claim at stage 'created' may not report status 'supported'; reported as 'draft' (policy verdict ceiling: unjudged)",
+    "TA-010-02: Stage cap (Spec 004 R1.3): claim at stage 'created' may not report status 'supported'; reported as 'draft' (policy verdict ceiling: unjudged)",
+    "TA-010-03: Stage cap (Spec 004 R1.3): claim at stage 'created' may not report status 'supported'; reported as 'draft' (policy verdict ceiling: unjudged)",
+    "TA-010-04: Stage cap (Spec 004 R1.3): claim at stage 'created' may not report status 'supported'; reported as 'draft' (policy verdict ceiling: unjudged)",
+    "TA-010-05: Stage cap (Spec 004 R1.3): claim at stage 'created' may not report status 'supported'; reported as 'draft' (policy verdict ceiling: unjudged)",
+    "TA-010-06: Stage cap (Spec 004 R1.3): claim at stage 'created' may not report status 'supported'; reported as 'draft' (policy verdict ceiling: unjudged)",
+    "TA-010-07: Stage cap (Spec 004 R1.3): claim at stage 'created' may not report status 'supported'; reported as 'draft' (policy verdict ceiling: unjudged)",
+    "TA-010-01: its lifecycle stage was not recorded and defaulted to 'created' on load - its position in the lifecycle is unrecorded, not established.",
+    "TA-010-01: open challenges this assessment does not resolve: coverage_gap, independence_unmodeled.",
+    "TA-010-01: propagated score 0.695 is below the 0.70 threshold - the claim is not established by its evidence as recorded.",
+    "TA-010-02: its lifecycle stage was not recorded and defaulted to 'created' on load - its position in the lifecycle is unrecorded, not established.",
+    "TA-010-02: open challenges this assessment does not resolve: coverage_gap, independence_unmodeled.",
+    "TA-010-03: its lifecycle stage was not recorded and defaulted to 'created' on load - its position in the lifecycle is unrecorded, not established.",
+    "TA-010-03: open challenges this assessment does not resolve: coverage_gap, independence_unmodeled.",
+    "TA-010-03: propagated score 0.695 is below the 0.70 threshold - the claim is not established by its evidence as recorded.",
+    "TA-010-04: its lifecycle stage was not recorded and defaulted to 'created' on load - its position in the lifecycle is unrecorded, not established.",
+    "TA-010-04: open challenges this assessment does not resolve: coverage_gap, independence_unmodeled.",
+    "TA-010-05: its lifecycle stage was not recorded and defaulted to 'created' on load - its position in the lifecycle is unrecorded, not established.",
+    "TA-010-05: open challenges this assessment does not resolve: coverage_gap, independence_unmodeled.",
+    "TA-010-06: its lifecycle stage was not recorded and defaulted to 'created' on load - its position in the lifecycle is unrecorded, not established.",
+    "TA-010-06: open challenges this assessment does not resolve: coverage_gap, independence_unmodeled.",
+    "TA-010-07: its lifecycle stage was not recorded and defaulted to 'created' on load - its position in the lifecycle is unrecorded, not established.",
+    "TA-010-07: open challenges this assessment does not resolve: coverage_gap, unsupported_claim.",
+    "TA-010-07: propagated score 0.339 is below the 0.70 threshold - the claim is not established by its evidence as recorded."
+  ],
+  "lanes": {
+    "lane_1": {
+      "label": "machine verification",
+      "outcome": "gather_evidence",
+      "threshold": 0.7,
+      "claims_at_or_above_threshold": 4,
+      "claims_below_threshold": 3
+    },
+    "lane_2": {
+      "label": "human acceptance",
+      "stage_counts": {
+        "created": 7,
+        "checked": 0,
+        "explained": 0,
+        "accepted": 0,
+        "digested": 0
+      },
+      "claims_below_explained": 7,
+      "exposition_covered_claims": 0,
+      "exposition_missing_claims": 7,
+      "verified_unexplained_claims": 0,
+      "stage_capped_claims": 7,
+      "attribution_contested_claims": 0
+    },
+    "per_claim": {
+      "TA-010-01": {
+        "lane_1": {
+          "score": 0.6950000000000002,
+          "direct_score": 0.6950000000000002,
+          "author_status": "supported",
+          "at_or_above_threshold": false
+        },
+        "lane_2": {
+          "stage": "created",
+          "stored_stage": "created",
+          "stage_capped": true,
+          "cap_reasons": [
+            "Stage cap (Spec 004 R1.3): claim at stage 'created' may not report status 'supported'; reported as 'draft' (policy verdict ceiling: unjudged)"
+          ],
+          "exposition": false,
+          "explainers": [],
+          "verified_unexplained": false,
+          "attribution_contested": false
+        }
+      },
+      "TA-010-02": {
+        "lane_1": {
+          "score": 0.8500000000000001,
+          "direct_score": 0.8500000000000001,
+          "author_status": "supported",
+          "at_or_above_threshold": true
+        },
+        "lane_2": {
+          "stage": "created",
+          "stored_stage": "created",
+          "stage_capped": true,
+          "cap_reasons": [
+            "Stage cap (Spec 004 R1.3): claim at stage 'created' may not report status 'supported'; reported as 'draft' (policy verdict ceiling: unjudged)"
+          ],
+          "exposition": false,
+          "explainers": [],
+          "verified_unexplained": false,
+          "attribution_contested": false
+        }
+      },
+      "TA-010-03": {
+        "lane_1": {
+          "score": 0.6950000000000002,
+          "direct_score": 0.6950000000000002,
+          "author_status": "supported",
+          "at_or_above_threshold": false
+        },
+        "lane_2": {
+          "stage": "created",
+          "stored_stage": "created",
+          "stage_capped": true,
+          "cap_reasons": [
+            "Stage cap (Spec 004 R1.3): claim at stage 'created' may not report status 'supported'; reported as 'draft' (policy verdict ceiling: unjudged)"
+          ],
+          "exposition": false,
+          "explainers": [],
+          "verified_unexplained": false,
+          "attribution_contested": false
+        }
+      },
+      "TA-010-04": {
+        "lane_1": {
+          "score": 0.7445,
+          "direct_score": 0.7445,
+          "author_status": "supported",
+          "at_or_above_threshold": true
+        },
+        "lane_2": {
+          "stage": "created",
+          "stored_stage": "created",
+          "stage_capped": true,
+          "cap_reasons": [
+            "Stage cap (Spec 004 R1.3): claim at stage 'created' may not report status 'supported'; reported as 'draft' (policy verdict ceiling: unjudged)"
+          ],
+          "exposition": false,
+          "explainers": [],
+          "verified_unexplained": false,
+          "attribution_contested": false
+        }
+      },
+      "TA-010-05": {
+        "lane_1": {
+          "score": 0.8500000000000001,
+          "direct_score": 0.8500000000000001,
+          "author_status": "supported",
+          "at_or_above_threshold": true
+        },
+        "lane_2": {
+          "stage": "created",
+          "stored_stage": "created",
+          "stage_capped": true,
+          "cap_reasons": [
+            "Stage cap (Spec 004 R1.3): claim at stage 'created' may not report status 'supported'; reported as 'draft' (policy verdict ceiling: unjudged)"
+          ],
+          "exposition": false,
+          "explainers": [],
+          "verified_unexplained": false,
+          "attribution_contested": false
+        }
+      },
+      "TA-010-06": {
+        "lane_1": {
+          "score": 0.7450000000000001,
+          "direct_score": 0.7450000000000001,
+          "author_status": "supported",
+          "at_or_above_threshold": true
+        },
+        "lane_2": {
+          "stage": "created",
+          "stored_stage": "created",
+          "stage_capped": true,
+          "cap_reasons": [
+            "Stage cap (Spec 004 R1.3): claim at stage 'created' may not report status 'supported'; reported as 'draft' (policy verdict ceiling: unjudged)"
+          ],
+          "exposition": false,
+          "explainers": [],
+          "verified_unexplained": false,
+          "attribution_contested": false
+        }
+      },
+      "TA-010-07": {
+        "lane_1": {
+          "score": 0.339375,
+          "direct_score": 0.339375,
+          "author_status": "supported",
+          "at_or_above_threshold": false
+        },
+        "lane_2": {
+          "stage": "created",
+          "stored_stage": "created",
+          "stage_capped": true,
+          "cap_reasons": [
+            "Stage cap (Spec 004 R1.3): claim at stage 'created' may not report status 'supported'; reported as 'draft' (policy verdict ceiling: unjudged)"
+          ],
+          "exposition": false,
+          "explainers": [],
+          "verified_unexplained": false,
+          "attribution_contested": false
+        }
+      }
+    }
+  },
+  "digestion": {
+    "TA-010-01": {
+      "stage": "created",
+      "exposition_present": false,
+      "explainers": []
+    },
+    "TA-010-02": {
+      "stage": "created",
+      "exposition_present": false,
+      "explainers": []
+    },
+    "TA-010-03": {
+      "stage": "created",
+      "exposition_present": false,
+      "explainers": []
+    },
+    "TA-010-04": {
+      "stage": "created",
+      "exposition_present": false,
+      "explainers": []
+    },
+    "TA-010-05": {
+      "stage": "created",
+      "exposition_present": false,
+      "explainers": []
+    },
+    "TA-010-06": {
+      "stage": "created",
+      "exposition_present": false,
+      "explainers": []
+    },
+    "TA-010-07": {
+      "stage": "created",
+      "exposition_present": false,
+      "explainers": []
+    }
+  }
+}
