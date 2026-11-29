@@ -24,10 +24,11 @@ itself and its ingestion:
   and URL refs are reported ``unresolvable_offline``.
 
 Applicability (R3), outcomes (R4), and producer-trust adjudication
-(R5) are later phases. This module records the producer class as part
-of the sealed record and detects tampering (a seal or artifact hash
-that does not recompute is a finding here, an ``untrusted`` outcome
-there); it does not decide what a record proves.
+(R5) live in :mod:`aee.execution_check` (Phase 2). This module
+records the producer class as part of the sealed record and detects
+tampering (a seal or artifact hash that does not recompute is a
+finding here, an ``untrusted`` outcome there); it does not decide
+what a record proves.
 
 Two design points the spec leaves implicit, resolved here:
 
