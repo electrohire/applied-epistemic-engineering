@@ -25,6 +25,7 @@ from aee.execution_check import (
     ExecutionOutcome,
     check_requirement,
 )
+from aee.execution_contract import build_contract_envelope
 from aee.extract import (
     duplicate_key_hook,
     load_claims,
@@ -576,6 +577,15 @@ def build_parser() -> argparse.ArgumentParser:
     exec_check.add_argument(
         "--output", type=Path, help="Write the check report here instead of stdout"
     )
+    exec_check.add_argument(
+        "--contract-output",
+        type=Path,
+        help="Also write the R6 contract envelope (Spec 009 Phase 4) "
+        "here: the versioned per-requirement outcomes, record "
+        "references and hashes, producer classes, and applicability "
+        "facts the evaluator composes. The check report and exit "
+        "code are unchanged.",
+    )
 
     sub.add_parser("demo", help="Run a self-contained AEE demonstration")
     return parser
@@ -799,6 +809,10 @@ def _execution_check(args: argparse.Namespace) -> int:
     root = args.project_root if args.project_root is not None else Path.cwd()
     if args.output is not None:
         _guard_output_path(args.output, [(path, "an input records file") for path in args.records])
+    if args.contract_output is not None:
+        _guard_output_path(
+            args.contract_output, [(path, "an input records file") for path in args.records]
+        )
     results = []
     for path in args.records:
         value = _load_json_strict(path, what="execution records")
@@ -836,6 +850,12 @@ def _execution_check(args: argparse.Namespace) -> int:
         "results": [check.to_dict() for check in checks],
     }
     _write_or_print(report, args.output)
+    if args.contract_output is not None:
+        envelope = build_contract_envelope(
+            checks,
+            [result.record for result in results if result.record is not None],
+        )
+        _write_json(envelope, args.contract_output)
     outcomes = {check.outcome for check in checks}
     if outcomes & _EXECUTION_BLOCKING:
         return 2
