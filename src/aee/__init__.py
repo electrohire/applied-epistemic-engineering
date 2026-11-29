@@ -76,11 +76,22 @@ from aee.review import ReviewItem, ReviewQueue, VerdictChange, build_review_queu
 from aee.scoring import ClaimScore, ScoringEngine, canonical_evidence_identity
 from aee.session import AEESession
 from aee.sources import normalize_source_identity, source_identity
+from aee.test_inventory import (
+    TEST_INVENTORY_SCHEMA_VERSION,
+    DiscoveryFailure,
+    DuplicateInventoryError,
+    InventoryEntry,
+    ScopeDeclaration,
+    TestInventory,
+    TestInventoryBook,
+    discover_test_inventory,
+)
 
 __all__ = [
     "DEFAULT_LEDGER_PATH",
     "EXECUTION_CONTRACT_NAME",
     "EXECUTION_CONTRACT_VERSION",
+    "TEST_INVENTORY_SCHEMA_VERSION",
     "AEEEngine",
     "AEESession",
     "Applicability",
@@ -97,8 +108,10 @@ __all__ = [
     "ClaimStatus",
     "ClaimVerdict",
     "ConfidenceBand",
+    "DiscoveryFailure",
     "Disposition",
     "DispositionKind",
+    "DuplicateInventoryError",
     "DuplicateRecordError",
     "EvaluatorAdapter",
     "Evidence",
@@ -120,6 +133,7 @@ __all__ = [
     "IdentityEntry",
     "IdentityKind",
     "IdentityRegistry",
+    "InventoryEntry",
     "LedgerAnchor",
     "LedgerVerification",
     "ProducerClass",
@@ -132,6 +146,7 @@ __all__ = [
     "RequirementExecutionResult",
     "ReviewItem",
     "ReviewQueue",
+    "ScopeDeclaration",
     "ScoringEngine",
     "Severity",
     "SourceQuality",
@@ -139,6 +154,8 @@ __all__ = [
     "StageEvent",
     "StageEventKind",
     "StressTester",
+    "TestInventory",
+    "TestInventoryBook",
     "Uncertainty",
     "Verdict",
     "VerdictChange",
@@ -150,6 +167,7 @@ __all__ = [
     "check_requirement",
     "compose_outcomes",
     "date_freshness_class",
+    "discover_test_inventory",
     "effective_producer_class",
     "ingest_execution_record",
     "judge_applicability",
