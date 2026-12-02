@@ -1,5 +1,10 @@
 # Lifecycle records
 
+> Repo-only tooling: this family lives in the repository, not in the
+> published package (the wheel/sdist ship `src/aee` only). The tools
+> are run from the repo root by file path, as in the examples below,
+> and their tests load them the same way.
+
 This family records what one delivery cost over its life: inference,
 human minutes, acceptance, verifier provenance and production cost,
 censoring, rework, defect escapes, integration probes, and survival.

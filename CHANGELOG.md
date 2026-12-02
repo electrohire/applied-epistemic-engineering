@@ -5,6 +5,10 @@ and [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+- Documentation: spec numbering — there is no Spec 005. The number
+  was never used; the spec sequence in `specs/` runs 001–004 and
+  006–010, and nothing was withdrawn or lost.
+
 ## [1.7.0] - 2026-11-29
 
 ### Added
