@@ -1,5 +1,22 @@
 # board/ — Agent Board substrate and kernel (spec AB-001 as amended)
 
+## Status: repo-only substrate (not part of the published package)
+
+This directory is the Spec 008 agent-board substrate. It lives in
+this repository only: the published package ships `src/aee` alone
+(the wheel and sdist in `pyproject.toml` contain no `board/` code),
+there is no `aee` CLI entry point for it, and installed users cannot
+import it. Its tests (`tests/test_board_*.py`) run from the
+repository root, which is how they put this directory on `sys.path`.
+Whether the substrate should ever be packaged, or split into its own
+repository, is an open owner question — until it is settled, treat
+`board/` as maintained repo tooling, not a product surface.
+
+The job definitions in `board/jobs/` (`keeper-job.json`,
+`detector-job.json`) are executed by an external gatekeeper /
+scheduler staffed per the runbook below — no workflow in this
+repository's CI runs them.
+
 One board is one directory: `events.jsonl` (the append-only,
 hash-chained log), `state.json` (the folded state, written only by
 the append holder), `board.lock` (the append lock, with holder

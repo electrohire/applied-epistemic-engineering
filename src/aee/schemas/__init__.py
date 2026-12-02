@@ -1,4 +1,12 @@
-"""Bundled JSON schemas."""
+"""Bundled JSON schemas.
+
+The path helpers in this module are public API for downstream
+validators, not only test scaffolding: ``assessment_schema_path``
+and ``claims_schema_path`` currently have no in-package production
+caller, but they are the supported way for a downstream consumer to
+locate the bundled schemas the package itself validates against, so
+they stay.
+"""
 
 from importlib.resources import files
 from pathlib import Path

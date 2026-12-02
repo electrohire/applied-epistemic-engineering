@@ -8,6 +8,14 @@
 
 These are interfaces to the same evidence model, not three different scoring
 systems. None turns an agent's assertion into observed evidence.
+
+The canonical CLI surfaces are the ones `aee --help` lists:
+`assess`, `verify-evidence`, `validate`, `migrate`, `challenge`,
+`priority`, `verify-ledger`, `gate`, `stage`, `ratify`, `anchor`,
+`graph`, `gaps`, `review`, `execution`, `links`, and `demo`. `aee demo` is a canonical surface like the
+others: it runs a self-contained demonstration assessment with no
+input files, and CI smoke-runs it (`python -m aee demo`) on every
+change.
 The [use-case guide](use-cases.md) shows where these interfaces fit in agent
 loops and how to measure, rather than assume, hallucination-reduction benefits.
 

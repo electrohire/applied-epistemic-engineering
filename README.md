@@ -186,6 +186,16 @@ next run — is the durable record of what was assessed. The documented loop is
 runner describe identical semantics (ledger by default, same default path,
 `--no-ledger` as the explicit opt-out).
 
+## Repository-only components
+
+Two maintained components live in this repo but are **not** part of
+the published package (the wheel and sdist ship `src/aee` only):
+`board/` — the Spec 008 agent-board substrate (see
+`board/README.md`) — and `lifecycle/` — the delivery-lifecycle
+record tooling (see `lifecycle/README.md`). Both are run from the
+repository root and tested from there; neither is importable from an
+installed package.
+
 ## Architecture
 
 | Component | Install name / access name | Responsibility |
