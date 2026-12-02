@@ -436,6 +436,11 @@ class ScoringEngine:
           its age is never negative and it can never make a claim
           fresher than present evidence).
 
+        The class names are the shared FR-8.6 freshness vocabulary
+        (``aee.execution_check.FRESHNESS_VALUES``); the penalty
+        mapping below is scoring's own separate concern and
+        deliberately stays local to this method.
+
         The penalty is the mean of the per-item tier penalties
         (fresh 0, recent 0.05, stale 0.10) over the set, with
         UNKNOWN COUNTING AS STALE (FR-8.6(a): unknown freshness is

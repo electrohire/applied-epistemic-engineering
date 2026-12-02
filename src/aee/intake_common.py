@@ -13,6 +13,14 @@ walk lands in both ledgers at once.
 Nothing here knows either rule set. Callers pass their own rule prefix
 ("R0" / "L0"), their own schema field lists, and their own coverage
 fields; the messages come back worded in the caller's vocabulary.
+
+The Spec 009/010 bundle surfaces (execution records, test
+inventories, verification approvals, requirement scopes) share the
+same plumbing discipline, so their digest validation
+(:func:`sha256_field`), bytes hash (:func:`sha256_bytes`) and
+strict schema-version check (:func:`check_schema_version`) live
+here too — one implementation, imported by every surface, so a fix
+lands everywhere at once.
 """
 
 from __future__ import annotations
@@ -20,6 +28,8 @@ from __future__ import annotations
 import hashlib
 from pathlib import Path
 from typing import Any
+
+from aee.model import BundleValidationError
 
 
 def ledger_sha256(path: Path) -> str:
@@ -32,6 +42,53 @@ def ledger_sha256(path: Path) -> str:
     """
     text = path.read_bytes().decode("utf-8").replace("\r\n", "\n")
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def sha256_bytes(data: bytes) -> str:
+    """SHA-256 hex digest of *data* (the raw-bytes counterpart of
+    :func:`ledger_sha256`, which hashes a ledger file's canonical
+    text)."""
+    return hashlib.sha256(data).hexdigest()
+
+
+def sha256_field(raw: Any, *, context: str, field_name: str) -> str:
+    """Validate a declared sha256 digest (bare hex or ``sha256:hex``,
+    the evidence-check forms) and return it normalized to bare hex."""
+    if not isinstance(raw, str):
+        raise BundleValidationError(
+            f"{context}: field '{field_name}' must be a string sha256 digest, "
+            f"got {type(raw).__name__}"
+        )
+    digest = raw.strip()
+    if ":" in digest:
+        algorithm, _, digest = digest.partition(":")
+        if algorithm.strip().lower() != "sha256":
+            raise BundleValidationError(
+                f"{context}: field '{field_name}' uses unsupported algorithm "
+                f"'{algorithm.strip()}'; only sha256 is supported"
+            )
+        digest = digest.strip()
+    digest = digest.lower()
+    if len(digest) != 64 or any(char not in "0123456789abcdef" for char in digest):
+        raise BundleValidationError(
+            f"{context}: field '{field_name}' is not a sha256 hex digest: {raw!r}"
+        )
+    return digest
+
+
+def check_schema_version(value: dict[str, Any], *, context: str, supported: str) -> str:
+    """The sealed-book strict-version check shared by every versioned
+    bundle loader: the document's ``schema_version`` must equal the
+    loader's own supported version, loudly, or loading stops. Returns
+    the validated version string. Each surface keeps its own
+    ``*_SCHEMA_VERSION`` constant and passes it as *supported*."""
+    schema_version = value["schema_version"]
+    if schema_version != supported:
+        raise BundleValidationError(
+            f"{context}: unknown schema_version {schema_version!r}; "
+            f"this loader supports {supported!r}"
+        )
+    return schema_version
 
 
 def is_int(value: object) -> bool:

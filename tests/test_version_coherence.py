@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 
 import aee
+from aee._version import METHODOLOGY_VERSION
 from aee.cli import main
 from aee.engine import AEEEngine
 from aee.model import Claim
@@ -72,5 +73,6 @@ def test_methodology_version_is_a_distinct_field() -> None:
     # independently computed lane-1 outcome (reporting semantics
     # only; scores unchanged). The value is only ever changed by a
     # recorded methodology bump, never silently.
-    assert value["methodology_version"] == "2.1"
+    assert METHODOLOGY_VERSION == "2.1"
+    assert value["methodology_version"] == METHODOLOGY_VERSION
     assert assessment.methodology_version != value["metadata"]["engine_version"]

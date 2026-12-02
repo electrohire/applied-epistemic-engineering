@@ -31,7 +31,6 @@ the engine stays self-contained and portable (the canonical copy is
 
 from __future__ import annotations
 
-import hashlib
 import os
 import subprocess
 import sys
@@ -40,13 +39,14 @@ import time
 from contextlib import suppress
 from pathlib import Path
 
+from aee.intake_common import sha256_bytes
+
 
 class SafeWriteError(RuntimeError):
     """A verified write failed on every path; the run must fail closed."""
 
 
-def _sha256(data: bytes) -> str:
-    return hashlib.sha256(data).hexdigest()
+_sha256 = sha256_bytes
 
 
 def try_write_once(path: Path, data: bytes) -> bool:

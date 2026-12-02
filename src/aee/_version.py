@@ -8,3 +8,10 @@ release time; see ``docs/versioning.md``.
 """
 
 __version__ = "1.7.0"
+
+#: The methodology version (Spec 002 FR-4.1): separately versioned
+#: from the engine version above, on its own schedule. This is the
+#: single source: ``AEEEngine.methodology_version`` defaults to it and
+#: the version-coherence tests pin it. Bump only through a recorded
+#: methodology change, never silently.
+METHODOLOGY_VERSION = "2.1"

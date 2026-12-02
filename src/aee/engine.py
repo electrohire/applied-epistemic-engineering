@@ -7,7 +7,7 @@ from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from typing import Any
 
-from aee._version import __version__ as _ENGINE_VERSION
+from aee._version import METHODOLOGY_VERSION, __version__ as _ENGINE_VERSION
 from aee.challenge import StressTester
 from aee.decomposition import (
     attribution_contests,
@@ -73,7 +73,7 @@ class Assessment:
     # "2.1" (Spec 006) adds the independently computed lane-1
     # outcome: a reporting-semantics change only — scores and the
     # headline outcome are computed exactly as under "2.0".
-    methodology_version: str = "2.1"
+    methodology_version: str = METHODOLOGY_VERSION
     metadata: dict[str, Any] = field(default_factory=dict)
     # Spec 004 R1.3: the per-claim status as REPORTED (capped by
     # stage) and the cap records that lowered it. The claims' own
