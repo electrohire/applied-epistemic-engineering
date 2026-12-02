@@ -29,6 +29,12 @@ from aee.schemas import evaluator_result_schema_path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
+#: Pinned copy of the evaluator repo's schema + compose fixture
+#: corpus (ENG-22), vendored so the parity checks below run in CI.
+#: See the directory's PROVENANCE.md for the source commit.
+VENDORED_EVALUATOR_REPO = Path(__file__).resolve().parent / "fixtures" / "evaluator-repo"
+
+
 def _evaluator_repo() -> Path | None:
     override = os.environ.get("AEE_EVALUATOR_REPO")
     candidates = [Path(override)] if override else []
@@ -37,6 +43,17 @@ def _evaluator_repo() -> Path | None:
         if (candidate / "schemas" / "evaluator-result.schema.json").is_file():
             return candidate
     return None
+
+
+def _evaluator_source() -> Path | None:
+    """The evaluator material the parity checks run against: a live
+    sibling checkout when one is present, otherwise the vendored pin
+    (ENG-22). ``None`` only when neither exists."""
+    return _evaluator_repo() or (
+        VENDORED_EVALUATOR_REPO
+        if (VENDORED_EVALUATOR_REPO / "schemas" / "evaluator-result.schema.json").is_file()
+        else None
+    )
 
 
 def _valid_result() -> dict[str, Any]:
@@ -250,9 +267,9 @@ def test_vendored_schema_matches_specify_copy() -> None:
 
 
 def test_vendored_schema_matches_evaluator_repo() -> None:
-    repo = _evaluator_repo()
+    repo = _evaluator_source()
     if repo is None:
-        pytest.skip("sibling spec-kit-evaluator checkout not present")
+        pytest.skip("no spec-kit-evaluator checkout or vendored pin present")
     shipped = json.loads((repo / "schemas" / "evaluator-result.schema.json").read_text("utf-8"))
     packaged = json.loads(evaluator_result_schema_path().read_text("utf-8"))
     assert packaged == shipped
@@ -263,9 +280,9 @@ def test_fixture_corpus_agreement() -> None:
     the public validator, and the structural mirror all return the
     same verdict for every parseable result file."""
     jsonschema = pytest.importorskip("jsonschema")
-    repo = _evaluator_repo()
+    repo = _evaluator_source()
     if repo is None:
-        pytest.skip("sibling spec-kit-evaluator checkout not present")
+        pytest.skip("no spec-kit-evaluator checkout or vendored pin present")
     schema = json.loads((repo / "schemas" / "evaluator-result.schema.json").read_text("utf-8"))
     validator = jsonschema.Draft202012Validator(schema)
     corpus = sorted((repo / "tests" / "fixtures" / "compose").glob("*/results/*.json"))

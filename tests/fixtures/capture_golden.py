@@ -1,6 +1,12 @@
 """Phase 0 (T002): capture the OLD (pre-FR-1) load behavior on the FR-1
 fixtures as golden files. Run BEFORE the strict-loading changes; the
-goldens record the defective behavior the new tests invert."""
+goldens record the defective behavior the new tests invert.
+
+ONE-SHOT: the goldens are live pins for the strict-loading tests, so
+this script REFUSES to overwrite any existing golden file. Re-running
+it against current code would destroy the pin; if a golden ever has
+to be recaptured deliberately, delete the target file by hand first
+and record why in the change that does it."""
 
 import json
 import sys
@@ -21,6 +27,13 @@ CASES = {
 
 
 def main() -> None:
+    existing = [name for name in CASES if (GOLDEN / f"{name}.old-behavior.json").exists()]
+    if existing:
+        raise SystemExit(
+            "refusing to overwrite existing golden file(s): "
+            + ", ".join(f"{name}.old-behavior.json" for name in existing)
+            + " — the goldens are live pins; see this file's docstring."
+        )
     GOLDEN.mkdir(parents=True, exist_ok=True)
     for name, filename in CASES.items():
         path = FIXTURES / filename
