@@ -288,6 +288,13 @@ def judge_applicability(record: ExecutionRecord, checkout: CheckoutState) -> App
 
 # -- FR-8.6 date freshness, reported independently (R3.3) -----------------
 
+#: The FR-8.6 date-freshness vocabulary — the one shared definition.
+#: :func:`date_freshness_class` returns exactly these members, and
+#: ``aee.execution_contract`` validates envelope ``date_freshness``
+#: values against this same frozenset, so the two surfaces cannot
+#: drift apart.
+FRESHNESS_VALUES = frozenset({"fresh", "recent", "stale", "unknown"})
+
 
 def date_freshness_class(ended_at: str, as_of: datetime) -> str:
     """The FR-8.6 date-freshness class of a run's end instant against

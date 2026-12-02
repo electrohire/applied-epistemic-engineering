@@ -13,7 +13,8 @@ evaluator issue #17 asks for.
 
 The contract has its own version, independent of the methodology
 version (R6.1, R7.1): ``EXECUTION_CONTRACT_VERSION`` is ``"1.0"``
-while the methodology version is ``"2.1"``, and neither moves the
+while the methodology version is ``METHODOLOGY_VERSION``
+(``aee._version.METHODOLOGY_VERSION``), and neither moves the
 other. The envelope carries no methodology version and no score;
 execution evidence enters scoring only as evidence under the
 existing semantics, never as a new scoring term (R7.1).
@@ -34,6 +35,7 @@ from typing import Any
 
 from aee.execution import ExecutionRecord, ProducerClass
 from aee.execution_check import (
+    FRESHNESS_VALUES,
     Applicability,
     ExecutionOutcome,
     RequirementExecutionResult,
@@ -68,7 +70,7 @@ _APPLICABILITY_FIELDS = frozenset(
 _OUTCOME_VALUES = frozenset(outcome.value for outcome in ExecutionOutcome)
 _PRODUCER_VALUES = frozenset(producer.value for producer in ProducerClass)
 _APPLICABILITY_VALUES = frozenset(status.value for status in Applicability)
-_FRESHNESS_VALUES = frozenset({"fresh", "recent", "stale", "unknown"})
+_FRESHNESS_VALUES = FRESHNESS_VALUES  # the shared FR-8.6 vocabulary (execution_check)
 
 
 class ExecutionContractError(ValueError):
