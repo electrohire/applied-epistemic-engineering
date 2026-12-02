@@ -146,6 +146,7 @@ from enum import StrEnum
 from typing import Any
 
 from aee.gaps import GapRegister
+from aee.intake_common import check_schema_version
 from aee.model import BundleValidationError, suggest_field_name
 from aee.test_inventory import InventoryEntry, TestInventory
 from aee.verification_approval import ApprovalAttempt, VerificationApproval, approval_coverage
@@ -352,12 +353,9 @@ class RequirementScope:
             raise BundleValidationError(
                 f"{context}: missing required field(s): {', '.join(missing)}"
             )
-        schema_version = value["schema_version"]
-        if schema_version != REQUIREMENT_SCOPE_SCHEMA_VERSION:
-            raise BundleValidationError(
-                f"{context}: unknown schema_version {schema_version!r}; "
-                f"this loader supports {REQUIREMENT_SCOPE_SCHEMA_VERSION!r}"
-            )
+        schema_version = check_schema_version(
+            value, context=context, supported=REQUIREMENT_SCOPE_SCHEMA_VERSION
+        )
         raw = value["requirements"]
         if not isinstance(raw, list):
             raise BundleValidationError(

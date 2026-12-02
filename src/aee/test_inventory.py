@@ -81,6 +81,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from aee.intake_common import check_schema_version, sha256_field
 from aee.model import BundleValidationError, suggest_field_name
 
 
@@ -151,29 +152,7 @@ def _str_list_field(value: dict[str, Any], field_name: str, *, context: str) -> 
     return list(raw)
 
 
-def _sha256_field(raw: Any, *, context: str, field_name: str) -> str:
-    """Validate a declared sha256 digest (bare hex or ``sha256:hex``)
-    and return it normalized to bare hex."""
-    if not isinstance(raw, str):
-        raise BundleValidationError(
-            f"{context}: field '{field_name}' must be a string sha256 digest, "
-            f"got {type(raw).__name__}"
-        )
-    digest = raw.strip()
-    if ":" in digest:
-        algorithm, _, digest = digest.partition(":")
-        if algorithm.strip().lower() != "sha256":
-            raise BundleValidationError(
-                f"{context}: field '{field_name}' uses unsupported algorithm "
-                f"'{algorithm.strip()}'; only sha256 is supported"
-            )
-        digest = digest.strip()
-    digest = digest.lower()
-    if len(digest) != 64 or any(char not in "0123456789abcdef" for char in digest):
-        raise BundleValidationError(
-            f"{context}: field '{field_name}' is not a sha256 hex digest: {raw!r}"
-        )
-    return digest
+_sha256_field = sha256_field
 
 
 def _canonical(value: Any) -> str:
@@ -452,12 +431,9 @@ class TestInventory:
             raise BundleValidationError(
                 f"{context}: missing required field(s): {', '.join(missing)}"
             )
-        schema_version = value["schema_version"]
-        if schema_version != TEST_INVENTORY_SCHEMA_VERSION:
-            raise BundleValidationError(
-                f"{context}: unknown schema_version {schema_version!r}; "
-                f"this loader supports {TEST_INVENTORY_SCHEMA_VERSION!r}"
-            )
+        schema_version = check_schema_version(
+            value, context=context, supported=TEST_INVENTORY_SCHEMA_VERSION
+        )
         inventory_id = _str_field(
             value, "inventory_id", context=context, required=True, non_empty=True
         )
