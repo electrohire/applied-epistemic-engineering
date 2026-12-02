@@ -7,7 +7,8 @@ from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from typing import Any
 
-from aee._version import METHODOLOGY_VERSION, __version__ as _ENGINE_VERSION
+from aee._version import METHODOLOGY_VERSION
+from aee._version import __version__ as _ENGINE_VERSION
 from aee.challenge import StressTester
 from aee.decomposition import (
     attribution_contests,

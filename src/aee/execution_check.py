@@ -296,7 +296,6 @@ def judge_applicability(record: ExecutionRecord, checkout: CheckoutState) -> App
 FRESHNESS_VALUES = frozenset({"fresh", "recent", "stale", "unknown"})
 
 
-
 def date_freshness_class(ended_at: str, as_of: datetime) -> str:
     """The FR-8.6 date-freshness class of a run's end instant against
     ``as_of``: ``fresh`` (at most 90 days), ``recent`` (91-365),
