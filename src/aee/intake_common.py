@@ -82,7 +82,7 @@ def check_schema_version(value: dict[str, Any], *, context: str, supported: str)
     loader's own supported version, loudly, or loading stops. Returns
     the validated version string. Each surface keeps its own
     ``*_SCHEMA_VERSION`` constant and passes it as *supported*."""
-    schema_version = value["schema_version"]
+    schema_version: str = value["schema_version"]
     if schema_version != supported:
         raise BundleValidationError(
             f"{context}: unknown schema_version {schema_version!r}; "
