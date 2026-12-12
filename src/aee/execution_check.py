@@ -27,8 +27,10 @@ about the checkout in front of the checker:
   absent one ``missing``, and every result carries its reasons.
 
 - R5 — the producer gate (OD-009-1). What establishes a
-  ``trusted_ci`` producer is an open decision, and it is NOT settled.
-  Until it is, the cap ships in force, as real behavior: a record
+  ``trusted_ci`` producer was settled 2026-12-12 as a CI attestation
+  verified offline (Spec 009 addendum), but no attestation protocol
+  or verifier is defined yet. Until one ships, the cap stays in
+  force, as real behavior: a record
   claiming ``trusted_ci`` is treated as ``locally_observed`` (its
   claim is noted, never credited), and an ``agent_asserted`` record
   caps at ``unknown`` — its assertion is noted, never believed, in
@@ -76,9 +78,10 @@ from aee.execution import (
 
 # -- The OD-009-1 gate --------------------------------------------------
 #
-# OD-009-1 (what establishes a trusted_ci producer: an offline-
-# verifiable CI attestation, or a ledger-anchored runner log) is an
-# open decision gated on a named human. Until it settles, NO record
+# OD-009-1 was settled 2026-12-12: a CI attestation verified offline;
+# a hash-chained log alone does not establish trust. The attestation
+# protocol is not yet defined (Spec 009 addendum), so until a verifier
+# ships, NO record
 # establishes trusted_ci: the effective class of a record claiming it
 # is locally_observed. This constant is the gate, in code: the
 # establishing mechanism, when the decision lands, is what flips it —
@@ -89,7 +92,7 @@ OD_009_1_SETTLED = False
 def effective_producer_class(claimed: ProducerClass) -> ProducerClass:
     """The producer class a record is *credited* with under the
     OD-009-1 gate: a ``trusted_ci`` claim caps at ``locally_observed``
-    until the decision settles; every other class is its own."""
+    until an offline attestation verifier ships; every other class is its own."""
     if claimed is ProducerClass.TRUSTED_CI and not OD_009_1_SETTLED:
         return ProducerClass.LOCALLY_OBSERVED
     return claimed
@@ -460,7 +463,7 @@ def _judge_record(
     if claimed is ProducerClass.TRUSTED_CI and effective is not claimed:
         reasons.append(
             "producer class 'trusted_ci' is claimed but not established: "
-            "OD-009-1 is unsettled, so the record is credited as "
+            "no offline CI attestation was verified (OD-009-1), so the record is credited as "
             "'locally_observed' (R5.2)"
         )
     freshness = date_freshness_class(record.ended_at, as_of) if as_of is not None else None

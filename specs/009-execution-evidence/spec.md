@@ -236,3 +236,24 @@ TA-009-01 through TA-009-06 in `claims.json` beside this file: the
 grounded current-state observations above, each with its falsification
 test. The requirements themselves are design commitments of this spec,
 assessed when the implementation's evidence exists, not before.
+
+## Decision addendum — 2026-12-12
+
+**OD-009-1 settled by the owner (Decision 8): CI attestation
+verified offline.** Trusted CI evidence requires a CI-issued
+attestation the checker verifies offline; a hash-chained log alone
+does not establish producer trust.
+
+Implementation stop, exact gap: no attestation protocol is defined
+in this spec — format (for example DSSE/in-toto versus another
+envelope), trust root and its offline distribution/update, accepted
+issuer and workflow/repository identity claims, the exact binding to
+the sealed record hash, code revision and artifacts, freshness and
+revocation handling, and how verification works under the engine's
+no-required-runtime-dependencies boundary. Until those are defined
+and a verifier ships with forged, replayed, wrong-workflow, and
+tampered fixtures, the code cap stays in force:
+`trusted_ci` claims are credited at most as `locally_observed`.
+Flipping the gate constant on the decision alone would credit
+unverified claims, so it is not flipped. No credential or external
+service was introduced.

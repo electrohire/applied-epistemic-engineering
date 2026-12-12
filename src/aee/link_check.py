@@ -106,7 +106,7 @@ Spec 009 and Spec 010 Phase 1 resolved their analogues:
   fails the rules is reported under ``approval_attempts`` with its
   reasons and the requirement stays uncovered (R5.2). Coverage
   resting on approvals carries the recorded-but-unauthenticated
-  provenance qualifier while OD-010-2 is unsettled (R5.3), stated
+  provenance qualifier while the OD-010-2 attestation verifier is not shipped (R5.3), stated
   in ``approval_provenance``. Approval coverage never becomes a
   link state (R6.1): it is reported beside the resolutions, and a
   covered requirement's links resolve exactly as they would
@@ -455,7 +455,7 @@ class LinkReport:
     coverage (R5) rides beside them as fact: the requirements a
     covering approval names, the failed approval attempts with
     their reasons, and the provenance qualifier the coverage
-    carries while OD-010-2 is unsettled."""
+    carries while the OD-010-2 attestation verifier is not shipped."""
 
     inventory_id: str
     inventory_revision: str
