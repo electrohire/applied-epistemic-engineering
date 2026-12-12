@@ -35,7 +35,8 @@ record itself, and the judgment of whether an approval covers:
   the attempt in its report beside the uncovered requirement.
 
 - R5.3: what establishes that an approval event is the named
-  human's is OD-010-2, unsettled. Until it settles, every covering
+  human's is OD-010-2, settled 2026-12-12 as offline attestation.
+  Until a verifier ships, every covering
   approval's provenance is **recorded-but-unauthenticated**, and
   the coverage resting on it carries that qualifier — in force in
   the evaluation and in the link report, not as a placeholder
@@ -177,16 +178,16 @@ def _seal_of(content: dict[str, Any]) -> str:
 VERIFICATION_APPROVAL_SCHEMA_VERSION = "1.0"
 
 # The provenance qualifier every covering approval carries while
-# OD-010-2 is unsettled (R5.3): the approval event is on record,
+# OD-010-2 attestation is not yet shipped (R5.3): the approval event is on record,
 # and nothing yet establishes that it is the named human's.
 APPROVAL_PROVENANCE_UNAUTHENTICATED = "recorded-but-unauthenticated"
 
 # -- The OD-010-2 gate --------------------------------------------------
 #
-# OD-010-2 (approver authentication: an offline-verifiable
-# attestation, or a ledger-anchored event against the identity
-# registry — what makes an approval event the named human's) is an
-# open decision gated on a named human. Until it settles, an
+# OD-010-2 was settled 2026-12-12: an offline-verifiable attestation,
+# the same trust model as CI evidence, with no home-grown identity
+# registry. The protocol is not yet defined (Spec 010 addendum), so
+# until a verifier ships, an
 # approval's provenance is reported as recorded-but-unauthenticated
 # and any coverage resting on it carries that qualifier. This
 # constant is the gate, in code, the way OD_009_1_SETTLED and
