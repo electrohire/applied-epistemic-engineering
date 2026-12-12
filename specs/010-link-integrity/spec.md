@@ -288,3 +288,22 @@ TA-010-01 through TA-010-07 in `claims.json` beside this file: the
 grounded current-state observations above, each with its falsification
 test. The requirements themselves are design commitments of this spec,
 assessed when the implementation's evidence exists, not before.
+
+## Decision addendum — 2026-12-12
+
+- **OD-010-1 settled (Decision 9): static local, attested runner
+  supplement.** Local discovery remains static and executes nothing;
+  runner collection may supplement it only under a verified CI
+  attestation. The supplement stops at the same undefined
+  attestation protocol named in Spec 009's 2026-12-12 addendum,
+  plus the supplement's own undefined merge rule (which inventory
+  wins on conflict, and how import-time execution is disclosed).
+  Static discovery is unchanged and remains the only mode shipped.
+- **OD-010-2 settled (Decision 10): offline-verifiable
+  attestation.** Authenticated approvals use the same offline
+  attestation trust model as CI evidence; no home-grown identity
+  registry. Implementation stops at the Spec 009 protocol gap plus
+  human-identity issuance: who issues an approver attestation, what
+  identity claim it carries, and its revocation. Until a verifier
+  ships, approvals stay recorded-but-unauthenticated; the gate
+  constant is not flipped on the decision alone.

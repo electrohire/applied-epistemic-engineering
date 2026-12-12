@@ -21,7 +21,8 @@ Phase 1 of that spec — the inventory itself and its discovery:
   it; it does not run the suite, import a test module, or invoke a
   runner — this module imports no process-spawning machinery at all.
   Whether a runner-collection mode may supplement static discovery
-  is OD-010-1, unsettled; until it settles, discovery is static
+  is OD-010-1, settled 2026-12-12 as static local plus attested
+  runner supplement; until that attestation ships, discovery is static
   only (see the gate constant below).
 - R1.3: discovery that cannot complete — an unreadable root, an
   unparseable file, a scope root that escapes the project — yields
@@ -188,10 +189,10 @@ _DEFAULT_INCLUDE_PATTERNS = ("test_*.py", "*_test.py")
 
 # -- The OD-010-1 gate --------------------------------------------------
 #
-# OD-010-1 (discovery mechanism: static parse only, or a
-# runner-collection supplement under producer trust — collection
-# executes import-time code, so the supplement's trust question is
-# real) is an open decision gated on a named human. Until it settles,
+# OD-010-1 was settled 2026-12-12: static local discovery, with a
+# runner-collection supplement only under a verified CI attestation.
+# That attestation protocol is not yet defined (Spec 010 addendum),
+# so until it ships,
 # discovery is static only: this module reads and parses source, and
 # no collection mode exists to enable. This constant is the gate, in
 # code, the way OD_009_1_SETTLED is for Spec 009's producer trust.
